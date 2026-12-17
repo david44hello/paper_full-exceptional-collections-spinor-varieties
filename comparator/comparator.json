@@ -1,0 +1,40 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "SpinorFull",
+  "definition_names": [],
+  "theorem_names": [
+    "SpinorFull.card_Y",
+    "SpinorFull.sec1_kp_length",
+    "SpinorFull.prop_3_1_length",
+    "SpinorFull.prop_3_1_2_bwb",
+    "SpinorFull.prop_3_1_3_bwb",
+    "SpinorFull.prop_3_2_pieri",
+    "SpinorFull.prop_3_2_induction",
+    "SpinorFull.prop_4_1_bwb",
+    "SpinorFull.prop_4_2_1_bwb",
+    "SpinorFull.prop_4_2_2_bwb",
+    "SpinorFull.lemma_5_1_bwb",
+    "SpinorFull.lemma_5_1_cond2_bwb",
+    "SpinorFull.invariant_weight_zero",
+    "SpinorFull.prop_5_2_step2_bwb",
+    "SpinorFull.prop_5_2_caseA",
+    "SpinorFull.prop_5_2_caseB",
+    "SpinorFull.prop_5_2_caseC",
+    "SpinorFull.prop_5_2_step3_fiber",
+    "SpinorFull.prop_5_2_step3_row0",
+    "SpinorFull.thm_1_1_partA",
+    "SpinorFull.thm_1_1_partB",
+    "SpinorFull.thm_1_1_twist_closed",
+    "SpinorFull.thm_1_1_partA_triangulated",
+    "SpinorFull.prop_6_1_triangulated",
+    "SpinorFull.filtration_piece_triangulated",
+    "SpinorFull.prop_7_1_bwb",
+    "SpinorFull.sec7_chains"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

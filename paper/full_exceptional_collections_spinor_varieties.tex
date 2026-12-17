@@ -1,0 +1,805 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,calc}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Kuznetsov\textendash Polishchuk Conjecture Solved for Every Spinor Variety},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\stmtname}{}
+\theoremstyle{definition}
+\newtheorem*{stmtplain}{\stmtname}
+\theoremstyle{remark}
+\newtheorem*{stmtremark}{\stmtname}
+\newenvironment{stmt}[2][]{\renewcommand{\stmtname}{#2}\if\relax\detokenize{#1}\relax\begin{stmtplain}\else\begin{stmtplain}[#1]\fi}{\end{stmtplain}}
+\newenvironment{stmtrem}[2][]{\renewcommand{\stmtname}{#2}\if\relax\detokenize{#1}\relax\begin{stmtremark}\else\begin{stmtremark}[#1]\fi}{\end{stmtremark}}
+
+\title[Kuznetsov--Polishchuk conjecture for spinor varieties]{Kuznetsov--Polishchuk Conjecture Solved for Every Spinor Variety}
+\author{Dave Goel}
+\subjclass[2020]{Primary 14F08, 14M15; Secondary 14M17, 14N35}
+\keywords{Exceptional collections, derived categories, spinor varieties, orthogonal Grassmannians, Kuznetsov--Polishchuk conjecture, Dubrovin's conjecture, Borel--Weil--Bott theorem}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let \(X_n = \mathrm{OGr}(n, 2n+1) \cong \mathrm{OGr}^+(n+1, 2n+2)\) be the \(n\)-th spinor variety over an algebraically closed field of characteristic zero. Kuznetsov and Polishchuk constructed an exceptional collection of length \(2^n = \operatorname{rk} K_0(X_n)\) in the bounded derived category \(D^b(X_n)\), consisting of equivariant vector bundles, and conjectured that it is full. Fullness of this collection was previously known only for \(n \le 4\), and the existence of any full exceptional collection on \(X_n\) only for \(n \le 5\). We prove that the Kuznetsov--Polishchuk collection is full for every \(n \ge 2\). Combined with the generic semisimplicity of quantum cohomology for minuscule homogeneous spaces due to Chaput, Manivel, and Perrin, this establishes the existence of a full exceptional collection, as predicted by Dubrovin's conjecture, for all spinor varieties. The proof introduces, on each orthogonal Grassmannian \(\mathrm{OGr}(w, 2n+1)\), an admissible subcategory that combines one spinor block of Kuznetsov and Polishchuk with a block of Schur functors of the dual tautological bundle. Transporting spinor-twisted bundles to \(X_n\) through the isotropic flag variety \(\mathrm{OFl}(w, n; 2n+1)\) yields canonical exact triangles relating twists by \(\mathcal{O}_{X_n}(-1)\) and \(\mathcal{O}_{X_n}(1)\) of bundles in the collection. An induction along these triangles shows that the Kuznetsov--Polishchuk subcategory is closed under twisting by \(\mathcal{O}_{X_n}(1)\), and fullness follows from Orlov's generation criterion. Elementary steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Lean's mathematical library does not yet contain the derived categories of coherent sheaves on orthogonal Grassmannians and flag varieties, their equivariant bundles or the Borel--Weil--Bott theorem, so Theorem 1.1 and Corollary 1.2 are not formalized; selected steps of their proofs are, and they are checked with lake comparator using nanoda 0.4.32. The counts of Sections 1.1 and 3, selected weight calculations of Propositions 3.1, 4.1, 4.2, 5.2 and 7.1 and of Lemma 5.1, the induction of Proposition 3.2, the filtration step and the chains of Section 7 are proved in Lean 4 from Lean's three standard axioms; the deduction of $\mathcal{T}(1) \subseteq \mathcal{T}$ in the proof of Theorem 1.1 and the triangulated argument of Proposition 6.1 are proved with the paper's statements on derived categories as hypotheses. Lean source: \url{https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v1/lean}}
+
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+
+Let \(\mathbf{k}\) be an algebraically closed field of characteristic zero, and let \(V\) be a \((2n+1)\)-dimensional \(\mathbf{k}\)-vector space equipped with a non-degenerate symmetric bilinear form \(q\), where \(n \ge 2\). The \(n\)-th \textbf{spinor variety}
+\[X_n := \mathrm{OGr}(n, V) \cong \mathrm{OGr}^+(n+1, V_{2n+2})\]
+parametrizes \(n\)-dimensional isotropic subspaces of \((V, q)\) (equivalently, one connected component of the space of maximal isotropic \((n+1)\)-dimensional subspaces of a \((2n+2)\)-dimensional quadratic space). It is a smooth projective rational homogeneous space for \(G := \mathrm{Spin}(V) \cong \mathrm{Spin}(2n+1)\) (and also a minuscule homogeneous space for \(\mathrm{Spin}(2n+2)\) corresponding to a half-spin fundamental weight) of dimension \(\dim X_n = n(n+1)/2\), Picard group \(\operatorname{Pic}(X_n) = \mathbb{Z} \cdot \mathcal{O}_{X_n}(1)\) generated by the very ample spinor line bundle \(\mathcal{O}_{X_n}(1)\) satisfying \(\mathcal{O}_{X_n}(2) \cong \det(\mathcal{U}_n^*)\), canonical bundle \(\omega_{X_n} \cong \mathcal{O}_{X_n}(-2n)\), and Grothendieck group \(K_0(X_n) \cong \mathbb{Z}^{2^n}\).
+
+Following Beilinson's resolution on \(\mathbb{P}^n\) and Kapranov's construction of full exceptional collections of equivariant vector bundles on all ordinary Grassmannians \(\mathrm{Gr}(k, m)\), partial flag varieties of type \(A\), and smooth quadrics \cite{Kap88}, it has been a central conjecture in algebraic geometry that the bounded derived category of coherent sheaves \(D^b(G/P)\) of every rational homogeneous space \(G/P\) admits a full exceptional collection of equivariant vector bundles. In their landmark work \cite{KP16}, Kuznetsov and Polishchuk introduced a general representation-theoretic construction producing \(G\)-equivariant exceptional collections of maximal length \(\operatorname{rk} K_0(G/P)\) on all homogeneous spaces of classical groups \(B_n, C_n, D_n\) \cite[{Corollary 1.4, Theorem 1.5, Proposition 9.7}]{KP16}, and conjectured that every such collection is full \cite[{Conjecture 1.6}]{KP16}.
+
+For the maximal isotropic Grassmannians, Kuznetsov and Polishchuk proved further that their collections consist of pure equivariant vector bundles \cite[{Theorem 9.4}]{KP16}. In type \(C_n\), Fonarev \cite{Fon22} proved fullness of the Kuznetsov--Polishchuk collection on every Lagrangian Grassmannian \(\mathrm{LGr}(n, 2n)\) via Lagrangian staircase complexes; more recently, Guseva and Novikov \cite{GN25} extended fullness to all symplectic isotropic Grassmannians \(\mathrm{IGr}(k, 2n)\). By contrast, in the orthogonal maximal isotropic (spinor) series \(X_n = \mathrm{OGr}(n, 2n+1) \cong \mathrm{OGr}^+(n+1, 2n+2)\), prior results were, to our knowledge, limited to low ranks:
+
+\begin{itemize}
+\tightlist
+\item
+  For \(n = 2\) (\(X_2 \cong \mathbb{P}^3\)), the Kuznetsov--Polishchuk collection coincides with Beilinson's collection.
+\item
+  For \(n = 3\) (\(X_3 \cong Q^6\)), Kapranov \cite{Kap88} constructed a full exceptional collection on the smooth six-dimensional quadric consisting of six line bundles and two spinor bundles, and the Kuznetsov--Polishchuk collection (with block sizes \(1, 1, 2, 2, 1, 1\)) is obtained from it by elementary mutations of the two spinor bundles across the middle line bundles.
+\item
+  For \(n = 4\) (the spinor tenfold \(X_4 \cong \mathrm{OGr}^+(5, 10)\)), Kuznetsov \cite{Kuz06} constructed a full Lefschetz exceptional collection, and Moschetti and Rampazzo \cite{MR24} proved fullness of the Kuznetsov--Polishchuk collection by mutating it to Kuznetsov's collection.
+\item
+  For \(n = 5\) (the spinor \(15\)-fold \(X_5 \cong \mathrm{OGr}^+(6, 12)\)), Benedetti, Faenzi, and Smirnov \cite{BFS25} constructed a different full Lefschetz exceptional collection (with block sizes \(4, 4, 3, \dots, 3\), compared with the Kuznetsov--Polishchuk block sizes \(1, 1, 4, 4, 6, 6, 4, 4, 1, 1\)). Because the conjecture that every exceptional collection of maximal length on \(G/P\) is full remains open \cite[{Remark 1.7}]{KP16}, to our knowledge fullness of the Kuznetsov--Polishchuk collection itself was previously open for all \(n \ge 5\), and the existence of any full exceptional collection was open for all \(n \ge 6\).
+\end{itemize}
+
+\subsection{Main Results}
+
+For integers \(h, w \ge 0\), let \(Y_{h, w}\) denote the set of Young diagrams \(\lambda = (\lambda_1 \ge \dots \ge \lambda_h \ge 0)\) inscribed in the \(h \times w\) rectangle (that is, with at most \(h\) nonzero rows and \(\lambda_1 \le w\)). Recall from \cite[{Theorems 9.3 and 9.4}]{KP16} that for each integer \(0 \le t \le n - 1\), Kuznetsov and Polishchuk construct \(G\)-equivariant exceptional vector bundles \(\{\mathcal{E}^\lambda \mid \lambda \in Y_{t, n - 1 - t}\}\) on \(X_n\) such that the subcategories
+\[\mathcal{A}_{2t} := \big\langle \mathcal{E}^\lambda(2t) \;\big|\; \lambda \in Y_{t, n - 1 - t} \big\rangle, \qquad \mathcal{A}_{2t + 1} := \mathcal{A}_{2t}(1) \qquad (0 \le t \le n - 1)\]
+form a semiorthogonal sequence of exceptional blocks of total length \(\sum_{t=0}^{n-1} 2 \binom{n - 1}{t} = 2^n = \operatorname{rk} K_0(X_n)\). Set
+\[\mathcal{T} := \big\langle \mathcal{A}_0, \mathcal{A}_1, \dots, \mathcal{A}_{2n - 1} \big\rangle \;\subseteq\; D^b(X_n).\]
+
+\begin{stmt}{Theorem 1.1}
+\emph{For every integer \(n \ge 2\), the Kuznetsov--Polishchuk exceptional collection \(\mathcal{T} = \langle \mathcal{A}_0, \mathcal{A}_1, \dots, \mathcal{A}_{2n - 1} \rangle\) is full in \(D^b(X_n)\):}
+\[D^b(X_n) = \big\langle \mathcal{A}_0, \mathcal{A}_1, \dots, \mathcal{A}_{2n - 1} \big\rangle.\]
+\emph{In particular, for every \(n \ge 2\), the spinor variety \(X_n = \mathrm{OGr}(n, 2n+1) \cong \mathrm{OGr}^+(n+1, 2n+2)\) admits a full \(\mathrm{Spin}(2n+1)\)-equivariant exceptional collection of vector bundles of length \(2^n\), establishing Conjectures 1.1 and 1.6 of \cite{KP16} for the entire family of spinor varieties.}
+\end{stmt}
+
+Over \(\mathbf{k} = \mathbb{C}\), the complex spinor variety \(X_{n, \mathbb{C}} \cong \mathrm{OGr}^+(n+1, 2n+2)_{\mathbb{C}}\) is a minuscule rational homogeneous space of type \(D_{n+1}\), so its specialized small quantum cohomology algebra \(QH^*(X_{n, \mathbb{C}})_{q = 1}\) is semisimple by a theorem of Chaput, Manivel, and Perrin \cite[{Corollary 1.2}]{CMP10}, hence its quantum cohomology is generically semisimple. Combining this with Theorem 1.1 immediately yields the following consequence.
+
+\begin{stmt}{Corollary 1.2}
+\emph{For every integer \(n \ge 2\), the complex spinor variety \(X_{n, \mathbb{C}} = \mathrm{OGr}(n, 2n+1)_{\mathbb{C}} \cong \mathrm{OGr}^+(n+1, 2n+2)_{\mathbb{C}}\) satisfies the first part of Dubrovin's conjecture \cite[{Conjecture 4.2.2(1)}]{Dub98}: its quantum cohomology is generically semisimple and \(D^b(X_{n, \mathbb{C}})\) admits a full exceptional collection of length \(2^n = \dim H^*(X_{n, \mathbb{C}}, \mathbb{C})\).}
+\end{stmt}
+
+\subsection{Overview of the Proof}
+
+By Orlov's classical generation theorem \cite[{Theorem 4}]{Orl09}, since \(\mathcal{O}_{X_n}(1)\) is very ample and \(\mathcal{O}_{X_n} \in \mathcal{T}\), fullness follows once we show \(\mathcal{T}(1) \subseteq \mathcal{T}\). The obstruction to directly transferring Fonarev's Lagrangian method \cite{Fon22} to \(X_n\) is twofold: on \(X_n\), the determinant of the dual tautological bundle is \(\det(\mathcal{U}_n^*) \cong \mathcal{O}_{X_n}(2)\) rather than \(\mathcal{O}(1)\), so the twist by \(\mathcal{O}_{X_n}(1)\) is half-integral with respect to \(\mathrm{GL}(\mathcal{U}_n)\); and on the partial orthogonal Grassmannian \(Y_w = \mathrm{OGr}(w, 2n+1)\), the standard integral collection \(\langle \Sigma^\mu W^* \mid \mu \in Y_{w, h} \rangle\) has zero \(\mathrm{Spin}(V)\)-equivariant morphisms to half-integral bundles (being separated from them by the central sign of \(\mathrm{Spin}(V)\)) and does not generate the spinor-twisted pushforwards required to advance twists by \(\mathcal{O}_{X_n}(1)\).
+
+Our key new construction resolves both obstructions simultaneously by passing to a \textbf{spinor-plus-integral} admissible subcategory inside \(D^b(Y_w)\) for each \(1 \le w \le n - 1\) (\(h := n - w\)):
+\[\mathcal{A}_* := \big\langle \mathcal{A}_{\mathrm{spin}}^{(w - 1)}, \;\; \mathcal{A}_{\mathrm{int}}^{(h - 1)} \big\rangle \;\subset\; D^b(Y_w),\]
+where \(\mathcal{A}_{\mathrm{spin}}^{(w - 1)} = \langle \Sigma^\mu W^* \otimes \mathcal{S}_B^-(0) \mid \mu \in Y_{w - 1, h} \rangle\) is a subdiagram-closed sub-block of a single twisted spinor exceptional block from \cite[{Section 9.1}]{KP16}, \(\mathcal{A}_{\mathrm{int}}^{(h - 1)} = \langle \Sigma^\mu W^* \mid \mu \in Y_{w, h - 1} \rangle\) is a strong exceptional block, and their lengths sum by Pascal's identity to \(\binom{n - 1}{h} + \binom{n - 1}{w} = \binom{n}{w} = |Y_{w, h}|\) (Proposition 3.1). Using the \(P_w\)-filtration of the ambient spinor representation \(S_{B_n}\), we prove by induction on \(|\mu|\) that \(\mathcal{A}_*\) contains \(\mathcal{U}^\mu = \Sigma^\mu W^* \otimes \mathcal{S}_B^-(0)\) for \emph{all} \(\mu \in Y_{w, h}\) (Proposition 3.2).
+
+Consider the incidence correspondence
+\[Y_w = \mathrm{OGr}(w, V) \xleftarrow{\;\;q\;\;} \mathrm{OFl}(w, n; V) \xrightarrow{\;\;p\;\;} X_n = \mathrm{OGr}(n, V).\]
+Three properties make \(\mathcal{A}_*\) behave as an exact spinor counterpart of Fonarev's collection:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Spinor fiberwise orthogonal vanishing (Proposition 4.1):} On the total space \(\mathrm{OFl}(w, n; V)\), Borel--Weil--Bott along the fiber \(\mathrm{OGr}(h, 2h+1)\) of \(q\) shows that for every \(\gamma \in Y_{w, h}\) and \(\alpha \in Y_{h, h}\), the relative pushforward along \(q\) of the paired half-integral bundle \(\mathcal{U}_{\mathrm{OFl}}^{(1/2 - \gamma_w, \dots, 1/2 - \gamma_1;\, 1/2 - \alpha_h, \dots, 1/2 - \alpha_1)}\) (the graded pieces of \(p^*(\Sigma^\nu \mathcal{U}_n(+1))\)) is either \(0\) or a shift of \((\mathcal{U}^\gamma)^*\). Combined with Proposition 3.2, this implies \(R^\bullet p_* q^*(\mathcal{A}_*^\perp) \subseteq \mathcal{D}_h(-1)^\perp\), where \(\mathcal{D}_h(-1) := \langle \Sigma^\nu \mathcal{U}_n^*(-1) \mid \nu \in Y_{n, h} \rangle\).
+\item
+  \textbf{Exact pushforward of \(\mathcal{A}_*\) (Proposition 4.2):} Direct Borel--Weil--Bott on the Grassmannian fiber \(\mathrm{Gr}(w, \mathcal{U}_n)\) of \(p\) shows that \(R^\bullet p_* q^*(\mathcal{U}^\mu) \cong \Sigma^\mu \mathcal{U}_n^*(-1)\) for all \(\mu \in Y_{w - 1, h}\) and \(R^\bullet p_* q^*(\Sigma^\mu W^*) \cong \Sigma^\mu \mathcal{U}_n^*\) for all \(\mu \in Y_{w, h - 1}\). Both land inside \(\mathcal{T}^*(2h - 1)\), and after tensoring with the constant vector space \(S_{B_n}\) both land inside \(\mathcal{D}_h(-1)\).
+\item
+  \textbf{Exact spinor pushforward triangle (Proposition 5.2):} For every \(\beta \in Y_{h, w}\) with \(\beta_1 = w\), the spinor-twisted bundle \(\mathcal{S}_B^-(\beta) := \det(W)^{1/2} \otimes (W^\perp/W)^{[\beta + (1/2)^h]}\) on \(Y_w\) pushes forward along \(p\) with cohomology concentrated exclusively in degrees \(0\) and \(w\), giving a canonical distinguished triangle
+  \[\mathcal{F}^\beta(-1) \longrightarrow R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \longrightarrow \mathcal{F}^{\beta'}(1)[-w] \xrightarrow{\;+1\;},\]
+  where \(\beta' := (\beta_2 + 1, \dots, \beta_h + 1) \in Y_{h - 1, w + 1}\) and \(\mathcal{F}^\lambda := (\mathcal{E}^\lambda)^*\). Both outer terms lie in \(\mathcal{D}_h(-1)\).
+\end{enumerate}
+
+Projecting \(\mathcal{S}_B^-(\beta)\) onto \(\mathcal{A}_*\) in \(D^b(Y_w) = \langle \mathcal{A}_*^\perp, \mathcal{A}_* \rangle\) and applying \(S_{B_n} \otimes R^\bullet p_* q^*(-)\) kills the \(\mathcal{A}_*^\perp\)-component immediately, showing \(R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \in \mathcal{T}^*(2h - 1)\) (Proposition 6.1). Induction on the number \(t(\beta)\) of rows of \(\beta\) of maximal width \(w\) then proves \(\mathcal{E}^\beta(2(n - w(\beta))) \in \mathcal{T}\) for every nonzero \(\beta\) with \(h(\beta) + w(\beta) \le n\), and the \(P_n\)-filtration of \(S_{B_n} \otimes \mathcal{O}_{X_n}(2n - 1)\) delivers the final line bundle \(\mathcal{O}_{X_n}(2n) \in \mathcal{T}\), completing the proof of Theorem 1.1.
+
+\section{Preliminaries, Subdiagram Closure, and Branching Bounds}
+
+Throughout the paper, we work over an algebraically closed field \(\mathbf{k}\) of characteristic zero. All functors between bounded derived categories of coherent sheaves (\(p_*, q^*, \otimes\), etc.) are derived unless written explicitly as a single cohomology sheaf \(R^k p_*\). For a smooth projective variety \(X\) and a collection of objects \(\mathcal{S} \subset D^b(X)\), we denote by \(\langle \mathcal{S} \rangle \subseteq D^b(X)\) the smallest full triangulated subcategory of \(D^b(X)\) containing \(\mathcal{S}\) and closed under shifts, cones, and finite direct sums; when \(\mathcal{S}\) is an exceptional collection, \(\langle \mathcal{S} \rangle\) is an admissible (in particular, idempotent-complete) subcategory of \(D^b(X)\) by \cite{BK89}.
+
+\subsection{\texorpdfstring{Root and Weight Conventions for Type \(B_n\)}{Root and Weight Conventions for Type B\_n}}
+
+Let \(V\) be a \((2n+1)\)-dimensional \(\mathbf{k}\)-vector space with a non-degenerate symmetric bilinear form \(q\), and let \(G = \mathrm{Spin}(V) \cong \mathrm{Spin}(2n+1)\). We identify the weight lattice \(P(B_n)\) with \(\mathbb{Z}^n \cup (\tfrac{1}{2} + \mathbb{Z})^n \subset \mathbb{Q}^n\) in the standard orthonormal basis \(\varepsilon_1, \dots, \varepsilon_n\). The positive roots of \(B_n\) are
+\[\Phi^+(B_n) = \{ \varepsilon_i - \varepsilon_j,\; \varepsilon_i + \varepsilon_j \mid 1 \le i < j \le n \} \cup \{ \varepsilon_i \mid 1 \le i \le n \},\]
+and the half-sum of positive roots is
+\[\rho_{B_n} = \bigl(n - \tfrac{1}{2},\; n - \tfrac{3}{2},\; \dots,\; \tfrac{1}{2}\bigr).\]
+The dominant weights are \(P^+(B_n) = \{ \lambda \in P(B_n) \mid \lambda_1 \ge \dots \ge \lambda_n \ge 0 \}\). For \(\lambda \in P^+(B_n)\), we denote by \(V_{B_n}^{[\lambda]}\) the irreducible \(G\)-representation of highest weight \(\lambda\); in particular, \(V_{B_n}^{[(1, 0, \dots, 0)]} \cong V\) is the standard representation and \(S_{B_n} := V_{B_n}^{[(1/2, \dots, 1/2)]}\) is the \(2^n\)-dimensional spinor representation. Every \(B_n\)-representation is self-dual: \((V_{B_n}^{[\lambda]})^* \cong V_{B_n}^{[\lambda]}\).
+
+For each integer \(1 \le w \le n\), let \(Y_w := \mathrm{OGr}(w, V) = G / P_w\) be the orthogonal Grassmannian of \(w\)-dimensional isotropic subspaces of \((V, q)\), with \(h := n - w\) and tautological rank-\(w\) isotropic subbundle \(W \subset V \otimes \mathcal{O}_{Y_w}\) (for \(w = n\), we write \(X_n := Y_n\) and \(\mathcal{U}_n := W\)). The Levi subgroup \(L_w \subset P_w\) is a twofold cover of \(\mathrm{GL}(W) \times \mathrm{SO}(W^\perp/W)\) (for \(w = n\), \(L_n\) is a twofold cover of \(\mathrm{GL}(\mathcal{U}_n)\)). Its dominant weights are
+\[P^+_{L_w} = \bigl\{ (\alpha_1, \dots, \alpha_w;\; \kappa_1, \dots, \kappa_h) \in P(B_n) \;\big|\; \alpha_1 \ge \dots \ge \alpha_w,\;\; \kappa_1 \ge \dots \ge \kappa_h \ge 0 \bigr\},\]
+where all \(n\) coordinates are simultaneously integers or simultaneously half-integers. We denote by \(\mathcal{U}_{Y_w}^{(\alpha;\, \kappa)}\) the irreducible \(G\)-equivariant vector bundle on \(Y_w\) associated to the irreducible \(L_w\)-representation \(V_{L_w}^{(\alpha;\, \kappa)}\), normalized so that positive coordinates correspond to \(W^*\). For integral \((\alpha; \kappa)\), we have \(\mathcal{U}_{Y_w}^{(\alpha;\, \kappa)} = \Sigma^\alpha W^* \otimes (W^\perp/W)^{[\kappa]}\). Under this convention:
+
+\begin{itemize}
+\tightlist
+\item
+  \(H^0(Y_w, W^*) = V = V_{B_n}^{[(1, 0, \dots, 0)]}\);
+\item
+  \(\det(W^*) = \mathcal{U}_{Y_w}^{(1^w;\, 0^h)}\) and \(\det(W) = \mathcal{U}_{Y_w}^{((-1)^w;\, 0^h)}\);
+\item
+  on \(X_n = Y_n\), \(\mathcal{O}_{X_n}(1) = \det(\mathcal{U}_n^*)^{1/2} = \mathcal{U}_{X_n}^{((1/2)^n)}\) and \(\mathcal{O}_{X_n}(2) = \det(\mathcal{U}_n^*) = \mathcal{U}_{X_n}^{(1^n)}\);
+\item
+  for any \(\alpha = (\alpha_1 \ge \dots \ge \alpha_w)\), the dual bundle of \(\Sigma^\alpha W^*\) is \((\Sigma^\alpha W^*)^* \cong \Sigma^\alpha W = \Sigma^{(-\alpha_w, \dots, -\alpha_1)} W^*\).
+\end{itemize}
+
+\begin{stmtrem}{Remark on half-integral bundle notation}
+For \(1 \le w \le n - 1\), neither \(\det(W^*)^{1/2}\) nor \(\det(\mathcal{U}_n / W)^{*1/2}\) exists separately as an individual line bundle on \(Y_w\) or \(\mathrm{OFl}(w, n; V)\), because the covering \(\mathrm{Spin}(2n+1) \to \mathrm{SO}(2n+1)\) is nontrivial on each factor. Whenever we write a formal tensor product such as \(\Sigma^{\tilde\alpha} W^* \otimes \det(W)^{1/2} \otimes (W^\perp/W)^{[\kappa]}\) on \(Y_w\), or \(\Sigma^\alpha(\mathcal{U}_n / W) \otimes \det(\mathcal{U}_n / W)^{*1/2} \otimes \det(W^*)^{1/2}\) on \(\mathrm{OFl}(w, n; V)\), this always denotes the genuine \(G\)-equivariant vector bundle associated to the corresponding genuine half-integral representation of the covering Levi subgroup \(L_w\) or \(L_{w, n} \subset P_{w, n} := P_w \cap P_n\). Likewise, every relative pushforward \(R^\bullet q_*\) (resp. \(R^\bullet p_*\)) applied to such a bundle is computed rigorously as the homogeneous bundle associated to the \(P_w\)-module \(H^\bullet(P_w / P_{w, n}, -)\) (resp. the \(P_n\)-module \(H^\bullet(P_n / P_{w, n}, -)\)) via the Borel--Weil--Bott theorem for the reductive Levi \(L_w\) acting on \(P_w / P_{w, n} \cong \mathrm{OGr}(h, 2h+1)\) (resp. \(L_n\) acting on \(P_n / P_{w, n} \cong \mathrm{Gr}(w, n)\)).
+\end{stmtrem}
+
+We record the \textbf{Borel--Weil--Bott theorem} in these two forms (see \cite[{Corollary 4.1.9}]{Wey03} and \cite[{Section 2.6}]{KP16}):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{On \(Y_w = \mathrm{OGr}(w, V)\):} Given \((\alpha; \kappa) \in P^+_{L_w}\), set \(v := (\alpha; \kappa) + \rho_{B_n}\). If any coordinate of \(v\) is zero, or if \(|v_i| = |v_j|\) for some \(i \neq j\), then \(H^\bullet(Y_w, \mathcal{U}_{Y_w}^{(\alpha;\, \kappa)}) = 0\). Otherwise, let \(\tilde v\) be the unique strictly decreasing positive permutation of \((|v_1|, \dots, |v_n|)\), and let \(\ell\) be the length of the unique element of \(W(B_n)\) carrying \(v\) to \(\tilde v\), explicitly
+  \[\ell = \#\{ i \mid v_i < 0 \} + \#\{ i < j \mid v_i < v_j \} + \#\{ i < j \mid v_i + v_j < 0 \}.\]
+  Then \(H^\bullet(Y_w, \mathcal{U}_{Y_w}^{(\alpha;\, \kappa)}) \cong V_{B_n}^{[\tilde v - \rho_{B_n}]}[-\ell]\).
+\item
+  \textbf{On the parabolic Grassmannian fibration \(p: G / P_{w, n} \to G / P_n = X_n\)} (with fiber \(P_n / P_{w, n} \cong \mathrm{Gr}(w, \mathcal{U}_n)\) and exact sequence \(0 \to (\mathcal{U}_n / W)^* \to \mathcal{U}_n^* \to W^* \to 0\)): Given an irreducible \(L_{w, n}\)-representation of highest weight \((\alpha_1, \dots, \alpha_w;\, \gamma_1, \dots, \gamma_h) \in P(B_n)\) with \(\alpha_1 \ge \dots \ge \alpha_w\) and \(\gamma_1 \ge \dots \ge \gamma_h\) (all integers or all half-integers), set \(u := (\alpha_1, \dots, \alpha_w;\, \gamma_1, \dots, \gamma_h) + \rho_{A_{n-1}}\), where \(\rho_{A_{n-1}} = (n - 1, n - 2, \dots, 0)\). If any two entries of \(u\) coincide, then \(R^\bullet p_* \mathcal{U}_{\mathrm{OFl}}^{(\alpha;\, \gamma)} = 0\). Otherwise, let \(\tilde u\) be the strictly decreasing permutation of \(u\) and \(\ell = \#\{ i < j \mid u_i < u_j \}\) the inversion count; then
+  \[R^\bullet p_* \mathcal{U}_{\mathrm{OFl}}^{(\alpha;\, \gamma)} \;\cong\; \mathcal{U}_{X_n}^{\tilde u - \rho_{A_{n-1}}}[-\ell].\]
+  (The identical formula holds on the \(\mathbb{P}^w\)-fibration \(\pi_{w+1}: G / P_{w, w+1} \to G / P_{w+1}\) with fiber \(\mathrm{Gr}(w, W')\) and \(\rho_{A_w} = (w, w - 1, \dots, 0)\).)
+\end{enumerate}
+
+\subsection{\texorpdfstring{Subdiagram Closure and Equivariant Characterization of \(\mathcal{F}^\lambda\)}{Subdiagram Closure and Equivariant Characterization of \textbackslash mathcal\{F\}\^{}\textbackslash lambda}}
+
+For a Young diagram \(\lambda = (\lambda_1 \ge \lambda_2 \ge \dots \ge 0)\), let \(h(\lambda) := \#\{ i \mid \lambda_i > 0 \}\) be its height (number of nonzero rows), \(w(\lambda) := \lambda_1\) its width (with \(w(\emptyset) = 0\)), \(|\lambda| := \sum_i \lambda_i\) its size, and \(\lambda^T\) its transpose. For \(h, w \ge 0\), \(Y_{h, w} = \{ \lambda \mid h(\lambda) \le h,\; w(\lambda) \le w \}\). When writing a diagram \(\lambda \in Y_{h, w}\) as an element of \(\mathbb{Z}^n\) (for \(h \le n\)), we pad it on the right with \(n - h\) zeros.
+
+We first establish a refined subdiagram-closure lemma for Kuznetsov--Polishchuk exceptional blocks on \(Y_w = \mathrm{OGr}(w, V)\) (\(1 \le w \le n\)). Recall that in \cite[{Section 3.1}]{KP16}, the \(\xi_w\)-ordering on \(P^+_{L_w}\) is defined by \(\lambda' \prec \lambda \iff (\xi_w, \lambda') < (\xi_w, \lambda)\). When all weights in a block have the same inner weight \(\kappa\) and the same shift \(c(1^w)\), the \(\xi_w\)-ordering is simply comparison of diagram sizes \(|\mu'| < |\mu|\); this extends Young diagram inclusion \(\mu' \subsetneq \mu\) to a total preorder that also compares incomparable shapes, without determining inclusion. Nevertheless, equivariant \(\operatorname{Ext}\)-groups respect Young diagram inclusion directly:
+
+\begin{stmt}[Subdiagram closure for exceptional blocks]{Lemma 2.1}
+\emph{Fix \(1 \le w \le n\) (\(h = n - w\)), a shift \(c \in \tfrac{1}{2}\mathbb{Z}\), and an inner dominant weight \(\kappa \in P^+(B_h)\) (omitted when \(w = n\)) such that \(c\) and all entries of \(\kappa\) have the same integrality. For a partition \(\mu = (\mu_1 \ge \dots \ge \mu_w \ge 0)\), write \(\lambda(\mu) := (\mu + c(1^w); \kappa) \in P^+_{L_w}\).}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{For any two partitions \(\mu, \mu' \in \mathbb{Z}^w_{\ge 0}\), if \(\operatorname{Ext}^\bullet_{G, Y_w}(\mathcal{U}_{Y_w}^{\lambda(\mu)}, \mathcal{U}_{Y_w}^{\lambda(\mu')}) \neq 0\), then \(\mu' \subseteq \mu\) (and for \(\mu' = \mu\), \(\operatorname{Ext}^\bullet_{G, Y_w}(\mathcal{U}_{Y_w}^{\lambda(\mu)}, \mathcal{U}_{Y_w}^{\lambda(\mu)}) \cong \mathbf{k}[0]\)).}
+\item
+  \emph{Let \(B = \{ \lambda(\mu) \mid \mu \in \mathcal{P} \} \subset P^+_{L_w}\) be an exceptional block on \(Y_w\) in the sense of \cite[{Definition 3.1}]{KP16}, and let \(\mathcal{P}' \subseteq \mathcal{P}\) be any subset closed under passing to Young subdiagrams (\(\mu' \subseteq \mu \in \mathcal{P}' \implies \mu' \in \mathcal{P}'\)). Then \(B' := \{ \lambda(\mu) \mid \mu \in \mathcal{P}' \}\) is also an exceptional block on \(Y_w\). Moreover, for every \(\mu \in \mathcal{P}'\), the right-dual equivariant exceptional object \(\mathcal{E}_{B'}^{\lambda(\mu)}\) satisfies \(\mathcal{E}_{B'}^{\lambda(\mu)} \cong \mathcal{E}_B^{\lambda(\mu)}\) in \(D^G(Y_w)\), belongs to \(\langle \mathcal{U}_{Y_w}^{\lambda(\nu)} \mid \nu \subseteq \mu \rangle \subset D^G(Y_w)\), and satisfies}
+  \[\big\langle \mathcal{E}_B^{\lambda(\nu)} \;\big|\; \nu \subseteq \mu \big\rangle \;=\; \big\langle \mathcal{U}_{Y_w}^{\lambda(\nu)} \;\big|\; \nu \subseteq \mu \big\rangle\]
+  \emph{both in \(D^G(Y_w)\) and (after forgetting the \(G\)-action) in \(D^b(Y_w)\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\item
+  By \cite[{Proposition 2.17(ii)}]{KP16}, if \(\operatorname{Ext}^i_{G, Y_w}(\mathcal{U}_{Y_w}^{\lambda(\mu)}, \mathcal{U}_{Y_w}^{\lambda(\mu')}) \neq 0\), then there exists a special Weyl group representative \(v \in \mathrm{SR}^{L_w}_G\) of length \(i\) such that \(V_{L_w}^{\lambda(\mu')}\) occurs as a summand of \(V_{L_w}^{\lambda(\mu)} \otimes V_{L_w}^{v\rho_{B_n} - \rho_{B_n}}\). By definition of \(\mathrm{SR}^{L_w}_G\), the set of positive roots \(\Phi^+(B_n) \cap v\Phi^-(B_n)\) is contained in \(\Phi^+(B_n) \setminus \Phi^+(L_w)\). Every root in \(\Phi^+(B_n) \setminus \Phi^+(L_w)\) has the form \(\varepsilon_r - \varepsilon_s\) (\(1 \le r \le w < s \le n\)), \(\varepsilon_r + \varepsilon_s\) (\(1 \le r \le w\), \(r < s \le n\)), or \(\varepsilon_r\) (\(1 \le r \le w\)), so every coordinate among the first \(w\) entries is non-negative. Consequently, the weight
+  \[v\rho_{B_n} - \rho_{B_n} = -\sum_{\alpha \in \Phi^+(B_n) \cap v\Phi^-(B_n)} \alpha\]
+  has \(\mathrm{GL}_w\)-part \(\delta = (\delta_1 \ge \dots \ge \delta_w)\) with \(\delta_1 \le 0\). Comparing \(\mathrm{GL}_w\)-factors, \(\Sigma^{\mu'}\) occurs in \(\Sigma^\mu \otimes \Sigma^\delta\), which by dualizing means \(\Sigma^\mu\) occurs in \(\Sigma^{\mu'} \otimes \Sigma^{(-\delta_w, \dots, -\delta_1)}\) where \((-\delta_w, \dots, -\delta_1)\) is a partition (all entries \(\ge 0\)). By the Littlewood--Richardson rule, this forces \(\mu' \subseteq \mu\). The case \(\mu' = \mu\) gives \(\operatorname{Ext}^\bullet_G = \mathbf{k}[0]\) by \cite[{Lemma 3.3}]{KP16}.
+\item
+  To verify \cite[{Definition 3.1}]{KP16} for \(B'\), take any \(\lambda(\mu), \lambda(\mu'') \in B'\). In the defining isomorphism \cite[{equation (10)}]{KP16} for \(B\),
+  \[\bigoplus_{\nu \in \mathcal{P}} \operatorname{Ext}^\bullet_{G, Y_w}\bigl(\mathcal{U}_{Y_w}^{\lambda(\mu)}, \mathcal{U}_{Y_w}^{\lambda(\nu)}\bigr) \otimes \operatorname{Hom}_{Y_w}\bigl(\mathcal{U}_{Y_w}^{\lambda(\nu)}, \mathcal{U}_{Y_w}^{\lambda(\mu'')}\bigr) \;\xrightarrow{\;\sim\;}\; \operatorname{Ext}^\bullet_{Y_w}\bigl(\mathcal{U}_{Y_w}^{\lambda(\mu)}, \mathcal{U}_{Y_w}^{\lambda(\mu'')}\bigr),\]
+  a term \(\nu \in \mathcal{P}\) can be nonzero only if \(\operatorname{Ext}^\bullet_{G, Y_w}(\mathcal{U}_{Y_w}^{\lambda(\mu)}, \mathcal{U}_{Y_w}^{\lambda(\nu)}) \neq 0\), which by (1) forces \(\nu \subseteq \mu\), and hence \(\nu \in \mathcal{P}'\) by subdiagram closure. Thus the direct sum over \(\mathcal{P}'\) coincides with that over \(\mathcal{P}\), proving that \(B'\) is an exceptional block.
+\end{enumerate}
+
+Furthermore, by (1), the collection \(\{ \mathcal{U}_{Y_w}^{\lambda(\nu)} \mid \nu \in \mathcal{P} \}\) ordered by any total ordering extending reverse inclusion is exceptional in \(D^G(Y_w)\). By \cite[{equation (12)}]{KP16}, \(\mathcal{E}_B^{\lambda(\mu)}\) is defined as the iterated right mutation of \(\mathcal{U}_{Y_w}^{\lambda(\mu)}\) through \(\{ \mathcal{U}_{Y_w}^{\lambda(\nu)} \mid \nu \in \mathcal{P},\; |\nu| < |\mu| \}\) in \(D^G(Y_w)\). Because \(\operatorname{Ext}^\bullet_{G, Y_w}(\mathcal{U}_{Y_w}^{\lambda(\nu_1)}, \mathcal{U}_{Y_w}^{\lambda(\nu_2)}) = 0\) whenever \(\nu_2 \not\subseteq \nu_1\), mutating through any \(\nu \not\subseteq \mu\) acts trivially. Hence \(\mathcal{E}_B^{\lambda(\mu)}\) equals the right mutation of \(\mathcal{U}_{Y_w}^{\lambda(\mu)}\) solely through \(\{ \mathcal{U}_{Y_w}^{\lambda(\nu)} \mid \nu \subsetneq \mu \}\), which lies in \(\mathcal{P}'\) and depends only on the subdiagram set \(\{ \nu \mid \nu \subseteq \mu \}\). This proves \(\mathcal{E}_{B'}^{\lambda(\mu)} \cong \mathcal{E}_B^{\lambda(\mu)}\), \(\mathcal{E}_B^{\lambda(\mu)} \in \langle \mathcal{U}_{Y_w}^{\lambda(\nu)} \mid \nu \subseteq \mu \rangle\), and the equality of generated subcategories.
+\end{proof}
+
+We now specialize to \(X_n = \mathrm{OGr}(n, V)\) (\(w = n\)). In \cite[{Section 9.2}]{KP16}, before trimming the blocks for inter-block semiorthogonality, Kuznetsov and Polishchuk prove that for each \(0 \le t \le n - 1\), the untrimmed block
+\[B_{2t} - 2t\xi = Y_{t, n - t} \qquad \bigl(\xi = (\tfrac{1}{2}, \dots, \tfrac{1}{2})\bigr)\]
+is an exceptional block on \(X_n\). Moreover, the purity proof of \cite[{Proposition 4.3 and Theorem 9.4}]{KP16} applies verbatim to every subdiagram-closed integral block of Young diagrams on \(X_n\): in the Ext\(^1\)-quiver \(Q\) of \(X_n\), an arrow \(\mu \to \nu\) exists only when \(\operatorname{Hom}_{\mathrm{GL}_n}(V^\nu \otimes V^{\omega_1}, V^\mu) \neq 0\) (where \(\omega_1 = \varepsilon_1\)), so running any directed path backwards from its terminal vertex adds one box per step; in particular, every vertex on a directed path with both endpoints in the downward-closed ideal \(Y_{t, n - t}\) stays inside \(Y_{t, n - t}\). Therefore, for every Young diagram \(\lambda\) with \(h(\lambda) + w(\lambda) \le n\), Lemma 2.1(2) yields a canonically defined \(G\)-equivariant exceptional vector bundle \(\mathcal{E}^\lambda\) on \(X_n\), independent of the choice of enclosing rectangle \(Y_{t, n - t} \ni \lambda\).
+
+We denote its dual \(G\)-equivariant exceptional vector bundle by
+\[\mathcal{F}^\lambda := (\mathcal{E}^\lambda)^* \qquad \text{for all } \lambda \text{ with } h(\lambda) + w(\lambda) \le n.\]
+Writing \(\mathcal{T}^* := \{ E^* \mid E \in \mathcal{T} \} = \langle \mathcal{A}_{2n - 1}^*, \dots, \mathcal{A}_1^*, \mathcal{A}_0^* \rangle\), where \(E^* := R\mathcal{H}om(E, \mathcal{O}_{X_n})\), we have
+\[\mathcal{A}_{2t}^* = \big\langle \mathcal{F}^\lambda(-2t) \;\big|\; \lambda \in Y_{t, n - 1 - t} \big\rangle, \qquad \mathcal{A}_{2t + 1}^* = \mathcal{A}_{2t}^*(-1) \qquad (0 \le t \le n - 1).\]
+
+\begin{stmt}[Equivariant characterization of \(\mathcal{F}^\lambda\)]{Lemma 2.2}
+\emph{Let \(\lambda\) be a Young diagram with \(h(\lambda) + w(\lambda) \le n\), and let \(F \in D^G(X_n)\) be a \(G\)-equivariant object. Then \(F \cong \mathcal{F}^\lambda\) in \(D^G(X_n)\) if and only if:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{\(F \in \langle \Sigma^\mu \mathcal{U}_n \mid 0 \subseteq \mu \subseteq \lambda \rangle \subset D^G(X_n)\), and}
+\item
+  \emph{for every Young diagram \(\mu\) with \(0 \subseteq \mu \subseteq \lambda\),}
+  \[\operatorname{Ext}^\bullet_{G, X_n}(\Sigma^\mu \mathcal{U}_n, F) \cong \begin{cases} \mathbf{k}[0] & \text{if } \mu = \lambda, \\ 0 & \text{if } 0 \subseteq \mu \subsetneq \lambda. \end{cases}\]
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+By Lemma 2.1(1), the collection \(\{ \Sigma^\mu \mathcal{U}_n^* \mid 0 \subseteq \mu \subseteq \lambda \}\) ordered by any linear extension of reverse inclusion is an exceptional collection in \(D^G(X_n)\), and by Lemma 2.1(2) and \cite[{equations (12)--(13)}]{KP16}, \(\mathcal{E}^\lambda\) is the right mutation of \(\Sigma^\lambda \mathcal{U}_n^*\) through \(\mathcal{C}_{< \lambda} := \langle \Sigma^\mu \mathcal{U}_n^* \mid 0 \subseteq \mu \subsetneq \lambda \rangle\), satisfying \(\mathcal{E}^\lambda \in \langle \Sigma^\mu \mathcal{U}_n^* \mid 0 \subseteq \mu \subseteq \lambda \rangle\) and \(\operatorname{Ext}^\bullet_{G, X_n}(\mathcal{E}^\lambda, \Sigma^\mu \mathcal{U}_n^*) \cong \delta_{\lambda, \mu}\mathbf{k}[0]\). Dualizing via \(R\mathcal{H}om(-, \mathcal{O}_{X_n})\), the collection \(\{ \Sigma^\mu \mathcal{U}_n \mid 0 \subseteq \mu \subseteq \lambda \}\) ordered compatibly with inclusion is an exceptional collection in \(D^G(X_n)\), and \(\mathcal{F}^\lambda = (\mathcal{E}^\lambda)^*\) is the left mutation of \(\Sigma^\lambda \mathcal{U}_n\) through \(\mathcal{C}_{< \lambda}^* = \langle \Sigma^\mu \mathcal{U}_n \mid 0 \subseteq \mu \subsetneq \lambda \rangle\), so \(\mathcal{F}^\lambda\) satisfies (1) and (2).
+
+Conversely, suppose \(F \in D^G(X_n)\) satisfies (1) and (2). By (1), \(F\) lies in the semiorthogonal decomposition \(\langle \mathcal{C}_{< \lambda}^*, \Sigma^\lambda \mathcal{U}_n \rangle = \langle \mathcal{F}^\lambda, \mathcal{C}_{< \lambda}^* \rangle\) of \(\langle \Sigma^\mu \mathcal{U}_n \mid 0 \subseteq \mu \subseteq \lambda \rangle\) in \(D^G(X_n)\). Condition (2) for \(\mu \subsetneq \lambda\) places \(F\) in the right orthogonal of \(\mathcal{C}_{< \lambda}^*\) inside this subcategory, which is \(\langle \mathcal{F}^\lambda \rangle\). Since \(\mathcal{F}^\lambda\) is exceptional in \(D^G(X_n)\) and \(\operatorname{Ext}^\bullet_{G, X_n}(\Sigma^\lambda \mathcal{U}_n, F) \cong \mathbf{k}[0] \cong \operatorname{Ext}^\bullet_{G, X_n}(\Sigma^\lambda \mathcal{U}_n, \mathcal{F}^\lambda)\), it follows that \(F \cong \mathcal{F}^\lambda\) in \(D^G(X_n)\).
+\end{proof}
+
+\subsection{Schur-Functor Duality and Levi Branching Upper Bounds}
+
+The following duality is the spinor-variety analogue of \cite[{Lemma 3.7}]{Fon22}.
+
+\begin{stmt}[Schur-functor duality on \(X_n\)]{Lemma 2.3}
+\emph{For every Young diagram \(\nu \in Y_{n, n}\), the following two subcategories of \(D^b(X_n)\) coincide:}
+\[\big\langle \Sigma^\mu \mathcal{U}_n^* \;\big|\; 0 \subseteq \mu \subseteq \nu \big\rangle \;=\; \big\langle \Sigma^\lambda \mathcal{U}_n \;\big|\; 0 \subseteq \lambda \subseteq \nu^T \big\rangle.\]
+\emph{In particular, for any integers \(a, b \ge 0\) with \(a, b \le n\),}
+\[\big\langle \Sigma^\mu \mathcal{U}_n^* \;\big|\; \mu \in Y_{a, b} \big\rangle \;=\; \big\langle \Sigma^\lambda \mathcal{U}_n \;\big|\; \lambda \in Y_{b, a} \big\rangle,\]
+\emph{and whenever \(a + b \le n\) this subcategory also coincides with \(\langle \mathcal{F}^\lambda \mid \lambda \in Y_{b, a} \rangle\).}
+\end{stmt}
+
+\begin{proof}
+Consider the closed embedding \(\iota: X_n = \mathrm{OGr}(n, V) \hookrightarrow \mathrm{Gr}(n, V)\), where \(\dim V = 2n + 1\). Denote by \(\mathcal{U}\) the tautological rank-\(n\) subbundle on \(\mathrm{Gr}(n, V)\) and by \(\mathcal{Q} := (V \otimes \mathcal{O}) / \mathcal{U}\) the tautological rank-\((n+1)\) quotient bundle, so \(\iota^* \mathcal{U} \cong \mathcal{U}_n\). From the tautological exact sequence \(0 \to \mathcal{Q}^* \to V^* \otimes \mathcal{O} \to \mathcal{U}^* \to 0\) on \(\mathrm{Gr}(n, V)\), the bundle \(\mathcal{U}^*\) is quasi-isomorphic to the two-term complex \([\mathcal{Q}^* \to V^* \otimes \mathcal{O}]\) concentrated in cohomological degrees \(-1\) and \(0\). For any Young diagram \(\mu \in Y_{n, n}\), applying the Young idempotent for \(\mu\) to the \(|\mu|\)-th tensor power of this complex in characteristic zero (equivalently, taking the Schur complex \(L_{\mu^T}(\mathcal{Q}^* \to V^* \otimes \mathcal{O})\) in the convention of \cite[{Section 2.4}]{Wey03}) yields a finite bounded complex resolving \(\Sigma^\mu \mathcal{U}^*\) whose degree \(-k\) term (\(0 \le k \le |\mu|\)) is the direct sum of \(\Sigma^{\alpha^T} \mathcal{Q}^* \otimes \Sigma^{\mu/\alpha} V^*\) over all subdiagrams \(\alpha \subseteq \mu\) with \(|\alpha| = k\) (the odd-degree factor \(\mathcal{Q}^*[+1]\) introduces the sign representation of the symmetric group, transposing \(\alpha\) to \(\alpha^T\), while the extreme term \(k = |\mu|\), \(\alpha = \mu\) occurs once as \(\Sigma^{\mu^T} \mathcal{Q}^*[+|\mu|]\)). By induction on \(|\mu|\), this single resolution shows both that \(\Sigma^\mu \mathcal{U}^* \in \langle \Sigma^\lambda \mathcal{Q}^* \mid 0 \subseteq \lambda \subseteq \mu^T \rangle\) and (isolating the unique top-degree term \(\Sigma^{\mu^T} \mathcal{Q}^*[+|\mu|]\)) that \(\Sigma^{\mu^T} \mathcal{Q}^* \in \langle \Sigma^\tau \mathcal{U}^* \mid 0 \subseteq \tau \subseteq \mu \rangle\), so the downward-closed spans coincide on \(\mathrm{Gr}(n, V)\):
+\[\big\langle \Sigma^\mu \mathcal{U}^* \;\big|\; 0 \subseteq \mu \subseteq \nu \big\rangle \;=\; \big\langle \Sigma^\lambda \mathcal{Q}^* \;\big|\; 0 \subseteq \lambda \subseteq \nu^T \big\rangle\]
+(which also matches Kapranov's left-dual exceptional collection \(\{ \Sigma^\lambda \mathcal{Q}^*[+|\lambda|] \mid 0 \subseteq \lambda \subseteq \nu^T \}\) under the degree-zero dual normalization of \cite[{equation (13)}]{KP16}).
+
+Applying the pullback functor \(L\iota^*\) (which coincides with \(\iota^*\) on vector bundles), we obtain
+\[\big\langle \Sigma^\mu \mathcal{U}_n^* \;\big|\; 0 \subseteq \mu \subseteq \nu \big\rangle \;=\; \big\langle \Sigma^\lambda (\iota^* \mathcal{Q}^*) \;\big|\; 0 \subseteq \lambda \subseteq \nu^T \big\rangle \qquad \text{in } D^b(X_n).\]
+On \(X_n\), the non-degenerate symmetric form \(q\) identifies \(\iota^* \mathcal{Q}^* = (V / \mathcal{U}_n)^* \cong \mathcal{U}_n^\perp\), which fits into the short exact sequence
+\[0 \longrightarrow \mathcal{U}_n \longrightarrow \mathcal{U}_n^\perp \longrightarrow \mathcal{O}_{X_n} \longrightarrow 0.\]
+By \cite[{Proposition 2.3.1}]{Wey03}, for any Young diagram \(\lambda\), the bundle \(\Sigma^\lambda \mathcal{U}_n^\perp\) admits a finite filtration whose associated graded pieces are \(\Sigma^\eta \mathcal{U}_n\), where \(\eta\) runs over diagrams obtained from \(\lambda\) by removing a horizontal strip (each with multiplicity \(1\), and with \(\eta = \lambda\) appearing once). In particular, every \(\eta\) satisfies \(0 \subseteq \eta \subseteq \lambda\). By induction on \(|\lambda|\), it follows that
+\[\big\langle \Sigma^\lambda \mathcal{U}_n^\perp \;\big|\; 0 \subseteq \lambda \subseteq \nu^T \big\rangle \;=\; \big\langle \Sigma^\lambda \mathcal{U}_n \;\big|\; 0 \subseteq \lambda \subseteq \nu^T \big\rangle.\]
+Combining the two equalities proves the first assertion. Taking \(\nu = (b^a)\) gives the rectangular equality; when \(a + b \le n\), \(\langle \Sigma^\lambda \mathcal{U}_n \mid \lambda \in Y_{b, a} \rangle = \langle \mathcal{F}^\lambda \mid \lambda \in Y_{b, a} \rangle\) follows from Lemma 2.1(2) (dualized).
+\end{proof}
+
+We also record an elementary PBW upper bound on the \(\mathrm{GL}_m\)-constituents of a \(\mathrm{Spin}(2m + 1)\)-representation, used in Section 5.
+
+\begin{stmt}[Levi branching upper bound]{Lemma 2.4}
+\emph{Let \(m \ge 1\) and let \(\kappa = (\kappa_1 \ge \dots \ge \kappa_m \ge 0) \in P^+(B_m)\) be a dominant weight. Let \(\mathfrak{l} \cong \mathfrak{gl}_m\) be the Levi subalgebra of the maximal parabolic \(\mathfrak{p}_m \subset \mathfrak{so}_{2m + 1}\) corresponding to the spinor variety \(\mathrm{OGr}(m, 2m + 1)\). Then every irreducible \(\mathfrak{l}\)-constituent \(V_{\mathfrak{l}}^\eta\) of highest weight \(\eta = (\eta_1 \ge \dots \ge \eta_m)\) occurring in \(\operatorname{Res}^{\mathrm{Spin}(2m + 1)}_{\widetilde{\mathrm{GL}}_m}(V_{B_m}^{[\kappa]})\) satisfies}
+\[\eta_i \;\le\; \kappa_i \qquad \text{and} \qquad -\eta_{m + 1 - i} \;\le\; \kappa_i \qquad \text{for all } 1 \le i \le m.\]
+\end{stmt}
+
+\begin{proof}
+Decompose \(\mathfrak{so}_{2m + 1} = \mathfrak{u}^- \oplus \mathfrak{l} \oplus \mathfrak{u}^+\) into the Levi \(\mathfrak{l}\) and the opposite nilradicals, where the roots of \(\mathfrak{u}^-\) are \(\{ -\varepsilon_i \mid 1 \le i \le m \} \cup \{ -\varepsilon_i - \varepsilon_j \mid 1 \le i < j \le m \}\). Since \(V_{B_m}^{[\kappa]}\) is generated as a \(\mathfrak{so}_{2m + 1}\)-module by its highest-weight space (and hence by the irreducible \(\mathfrak{l}\)-submodule \(V_{\mathfrak{l}}^\kappa\) generated by the highest-weight vector), the Poincar\'e--Birkhoff--Witt theorem implies that \(V_{B_m}^{[\kappa]}\) is a quotient of \(U(\mathfrak{u}^-) \otimes V_{\mathfrak{l}}^\kappa\) as an \(\mathfrak{l}\)-module.
+
+In the PBW filtration, \(\operatorname{gr} U(\mathfrak{u}^-) \cong \operatorname{Sym}^\bullet(\mathfrak{u}^-)\), where \(\mathfrak{u}^- \cong \mathbf{k}^m_{\mathrm{dual}} \oplus \Lambda^2(\mathbf{k}^m_{\mathrm{dual}})\) as a \(\mathrm{GL}_m\)-module (with \(\mathbf{k}^m_{\mathrm{dual}}\) of weights \(-\varepsilon_1, \dots, -\varepsilon_m\)). Consequently, every irreducible \(\mathfrak{l}\)-constituent \(V_{\mathfrak{l}}^\delta\) of \(\operatorname{gr} U(\mathfrak{u}^-)\) has non-positive highest weight (\(\delta_1 \le 0\)). If \(V_{\mathfrak{l}}^\eta\) occurs in \(V_{\mathfrak{l}}^\kappa \otimes V_{\mathfrak{l}}^\delta\), then by dualizing the Littlewood--Richardson rule (equivalently, Weyl's eigenvalue inequality \(\eta_i \le \kappa_i + \delta_1\)), we obtain \(\eta_i \le \kappa_i + \delta_1 \le \kappa_i\) for all \(1 \le i \le m\). Finally, because \(V_{B_m}^{[\kappa]}\) is self-dual as a \(\mathrm{Spin}(2m + 1)\)-representation, its restriction to \(\widetilde{\mathrm{GL}}_m\) is also self-dual, so the dual \(\mathfrak{l}\)-highest weight \(\eta^{\mathrm{dual}} = (-\eta_m, \dots, -\eta_1)\) also occurs in \(\operatorname{Res}(V_{B_m}^{[\kappa]})\). Applying the first inequality to \(\eta^{\mathrm{dual}}\) yields \(-\eta_{m + 1 - i} \le \kappa_i\) for all \(1 \le i \le m\).
+\end{proof}
+
+\section{\texorpdfstring{The Spinor-Plus-Integral Admissible Subcategory \(\mathcal{A}_*\) on \(\mathrm{OGr}(w, 2n+1)\)}{The Spinor-Plus-Integral Admissible Subcategory \textbackslash mathcal\{A\}\_* on \textbackslash mathrm\{OGr\}(w, 2n+1)}}
+
+Throughout Sections 3--5, fix an integer \(n \ge 2\), an integer \(1 \le w \le n - 1\), and set \(h := n - w \in \{1, \dots, n - 1\}\). Let \(Y_w = \mathrm{OGr}(w, V)\) with tautological rank-\(w\) isotropic subbundle \(W \subset V \otimes \mathcal{O}_{Y_w}\).
+
+Define the basic spinor-twisted \(G\)-equivariant vector bundle on \(Y_w\) by
+\[\mathcal{S}_B^-(0) := \mathcal{U}_{Y_w}^{((-1/2)^w;\, (1/2)^h)} = \det(W)^{1/2} \otimes S_{B_h}(W^\perp/W),\]
+and for every Young diagram \(\mu = (\mu_1, \dots, \mu_w) \in Y_{w, h}\), define
+\[\mathcal{U}^\mu := \Sigma^\mu W^* \otimes \mathcal{S}_B^-(0) = \mathcal{U}_{Y_w}^{(\mu_1 - 1/2,\, \dots,\, \mu_w - 1/2;\; (1/2)^h)}.\]
+We view \(Y_{w - 1, h}\) as the subset of \(Y_{w, h}\) consisting of diagrams with \(\mu_w = 0\) (for \(w = 1\), \(Y_{0, h} = \{(0)\}\)). Define two triangulated subcategories of \(D^b(Y_w)\):
+\[\mathcal{A}_{\mathrm{spin}}^{(w - 1)} := \big\langle \mathcal{U}^\mu \;\big|\; \mu \in Y_{w - 1, h} \big\rangle, \qquad \mathcal{A}_{\mathrm{int}}^{(h - 1)} := \big\langle \Sigma^\mu W^* \;\big|\; \mu \in Y_{w, h - 1} \big\rangle.\]
+
+\begin{stmt}[Admissibility of \(\mathcal{A}_*\)]{Proposition 3.1}
+\emph{On \(Y_w = \mathrm{OGr}(w, V)\):}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{The subcategory \(\mathcal{A}_{\mathrm{spin}}^{(w - 1)}\) is generated by an exceptional collection of length \(\binom{n - 1}{h}\).}
+\item
+  \emph{The bundles \(\{ \Sigma^\mu W^* \mid \mu \in Y_{w, h - 1} \}\), ordered compatibly with inclusion, form a strong exceptional collection of length \(\binom{n - 1}{w}\) generating \(\mathcal{A}_{\mathrm{int}}^{(h - 1)}\).}
+\item
+  \emph{The pair \((\mathcal{A}_{\mathrm{spin}}^{(w - 1)}, \mathcal{A}_{\mathrm{int}}^{(h - 1)})\) is semiorthogonal: \(\operatorname{Hom}^\bullet_{Y_w}(\mathcal{A}_{\mathrm{int}}^{(h - 1)}, \mathcal{A}_{\mathrm{spin}}^{(w - 1)}) = 0\).}
+\end{enumerate}
+
+\emph{Consequently, the subcategory}
+\[\mathcal{A}_* := \big\langle \mathcal{A}_{\mathrm{spin}}^{(w - 1)},\; \mathcal{A}_{\mathrm{int}}^{(h - 1)} \big\rangle \;\subset\; D^b(Y_w)\]
+\emph{is generated by an exceptional collection of length \(\binom{n - 1}{h} + \binom{n - 1}{w} = \binom{n}{w}\), and is therefore admissible: \(D^b(Y_w) = \langle \mathcal{A}_*^\perp, \mathcal{A}_* \rangle\).}
+\end{stmt}
+
+\begin{proof}
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\item
+  Recall \cite[{Section 9.1}]{KP16} for \(G = \mathrm{Spin}(2n + 1)\) (\(e = \tfrac{1}{2}\)) and \(k = w \le n - 1\), where the fundamental weight of \(P_w\) is \(\xi_w = (1^w; 0^h)\) corresponding to \(\det(W^*)\). At the half-integer \(j = w - \tfrac{1}{2}\), we have \(a(j) = \lfloor j \rfloor = w - 1\), \(2n + 2e + j - a(j) - w - 1 = 2n - w + \tfrac{1}{2}\), and \((w - a(j))/2 = \tfrac{1}{2}\). Hence \cite[{Section 9.1}]{KP16} proves that the block
+  \[B_{w - 1/2} = \bigl\{ (\lambda_1, \dots, \lambda_{w - 1}, w - \tfrac{1}{2};\; \tfrac{1}{2}, \dots, \tfrac{1}{2}) \in P^+_{L_w} \;\big|\; 2n - w + \tfrac{1}{2} \ge \lambda_1 \ge \dots \ge \lambda_{w - 1} \ge w - \tfrac{1}{2} \bigr\}\]
+  is an exceptional block on \(Y_w\). Twisting by \(-w\xi_w\) (i.e.~tensoring with \(\det(W)^{\otimes w}\)) via \cite[{Lemma 3.10}]{KP16} yields the exceptional block
+  \[B_{w - 1/2} - w\xi_w = \bigl\{ (\mu_1 - \tfrac{1}{2}, \dots, \mu_{w - 1} - \tfrac{1}{2}, -\tfrac{1}{2};\; \tfrac{1}{2}, \dots, \tfrac{1}{2}) \;\big|\; \mu \in Y_{w - 1, 2h + 1} \bigr\}.\]
+  Every weight in \(B_{w - 1/2} - w\xi_w\) has the common shift \(c = -\tfrac{1}{2}\) and common inner weight \(\kappa = (\tfrac{1}{2})^h\). Because \(h \le 2h + 1\), the subset \(Y_{w - 1, h} \subseteq Y_{w - 1, 2h + 1}\) is closed under taking Young subdiagrams. Applying Lemma 2.1(2) and \cite[{Proposition 3.9}]{KP16}, the subset \(B_{\mathrm{spin}} := \{ (\mu - (\tfrac{1}{2})^w; (\tfrac{1}{2})^h) \mid \mu \in Y_{w - 1, h} \}\) is an exceptional block on \(Y_w\), and \(\mathcal{A}_{\mathrm{spin}}^{(w - 1)} = D_{B_{\mathrm{spin}}}(Y_w)\) is generated by an exceptional collection of length \(|Y_{w - 1, h}| = \binom{h + w - 1}{h} = \binom{n - 1}{h}\).
+\item
+  Let \(\lambda, \mu \in Y_{w, h - 1}\). Then \(\operatorname{Hom}^\bullet_{Y_w}(\Sigma^\lambda W^*, \Sigma^\mu W^*) = H^\bullet(Y_w, \Sigma^\lambda W \otimes \Sigma^\mu W^*)\). By the Littlewood--Richardson rule, every irreducible summand \(\Sigma^\tau W^*\) of \(\Sigma^\lambda W \otimes \Sigma^\mu W^*\) satisfies \(\tau_w \ge \mu_w - \lambda_1 \ge -(h - 1)\). Consider \(v := (\tau; 0^h) + \rho_{B_n}\). Its last \(h\) coordinates are \((h - \tfrac{1}{2}, h - \tfrac{3}{2}, \dots, \tfrac{1}{2})\). If \(\tau_w < 0\), then \(-(h - 1) \le \tau_w \le -1\), so the \(w\)-th coordinate of \(v\) is
+  \[v_w = \tau_w + \bigl(h + \tfrac{1}{2}\bigr) \in \bigl\{\tfrac{3}{2}, \tfrac{5}{2}, \dots, h - \tfrac{1}{2}\bigr\},\]
+  which collides with one of the last \(h\) coordinates of \(v\); hence \(H^\bullet(Y_w, \Sigma^\tau W^*) = 0\) by Borel--Weil--Bott. Thus only summands with \(\tau_w \ge 0\) contribute; for these, \((\tau; 0^h)\) is \(B_n\)-dominant, so cohomology is concentrated in degree \(0\). By the Littlewood--Richardson rule, a summand \(\Sigma^\tau W^*\) with \(\tau_w \ge 0\) occurs in \(\Sigma^\lambda W \otimes \Sigma^\mu W^*\) only if \(\lambda \subseteq \mu\), and when \(\lambda = \mu\) the unique such summand is \(\tau = 0\) with multiplicity \(1\). Hence \(\{ \Sigma^\mu W^* \mid \mu \in Y_{w, h - 1} \}\) is a strong exceptional collection of length \(|Y_{w, h - 1}| = \binom{h - 1 + w}{w} = \binom{n - 1}{w}\).
+\item
+  Take any \(\lambda \in Y_{w, h - 1}\) and any \(\mu \in Y_{w - 1, h}\) (so \(\mu_w = 0\)). We compute
+  \[\operatorname{Hom}^\bullet_{Y_w}(\Sigma^\lambda W^*, \mathcal{U}^\mu) = H^\bullet\bigl(Y_w,\; (\Sigma^\lambda W \otimes \Sigma^\mu W^* \otimes \det(W)^{1/2}) \otimes S_{B_h}(W^\perp/W)\bigr).\]
+  Let \(\Sigma^\tau W^*\) be any irreducible summand of \(\Sigma^\lambda W \otimes \Sigma^\mu W^*\). By Weyl's inequalities for \(\mathrm{GL}_w\) tensor products, since \(\lambda_1 \le h - 1\), \(\lambda_w \ge 0\), and \(\mu_w = 0\), we have
+  \[-(h - 1) \;\le\; \mu_w - \lambda_1 \;\le\; \tau_w \;\le\; \mu_w - \lambda_w \;\le\; 0.\]
+  Therefore the bundle \(\mathcal{U}_{Y_w}^{(\tau - (1/2)^w;\, (1/2)^h)}\) has shifted weight \(v = (\tau - (\tfrac{1}{2})^w; (\tfrac{1}{2})^h) + \rho_{B_n}\) whose last \(h\) coordinates are \((h, h - 1, \dots, 1)\) and whose \(w\)-th coordinate is
+  \[v_w = \bigl(\tau_w - \tfrac{1}{2}\bigr) + \bigl(h + \tfrac{1}{2}\bigr) = h + \tau_w \in \{1, 2, \dots, h\}.\]
+  Hence \(v_w\) always collides with one of the last \(h\) coordinates of \(v\), so \[H^\bullet(Y_w, \mathcal{U}_{Y_w}^{(\tau - (1/2)^w;\, (1/2)^h)}) = 0\] by Borel--Weil--Bott. It follows that \(\operatorname{Hom}^\bullet_{Y_w}(\Sigma^\lambda W^*, \mathcal{U}^\mu) = 0\) for all \(\lambda \in Y_{w, h - 1}\) and \(\mu \in Y_{w - 1, h}\).
+\end{enumerate}
+
+Finally, concatenating the exceptional collections from (1) and (2) gives an exceptional collection of length \(\binom{n - 1}{h} + \binom{n - 1}{w} = \binom{n}{w}\) generating \(\mathcal{A}_*\), so \(\mathcal{A}_*\) is admissible in \(D^b(Y_w)\) by \cite{BK89}.
+\end{proof}
+
+The next proposition is the key mechanism that allows \(\mathcal{A}_*\) to absorb all \(\mu \in Y_{w, h}\) (including \(\mu_w \ge 1\)).
+
+\begin{stmt}[Parabolic spinor generation]{Proposition 3.2}
+\emph{For every Young diagram \(\mu \in Y_{w, h}\), the bundle \(\mathcal{U}^\mu = \Sigma^\mu W^* \otimes \mathcal{S}_B^-(0)\) belongs to \(\mathcal{A}_*\).}
+\end{stmt}
+
+\begin{proof}
+We argue by induction on the size \(|\mu| = \mu_1 + \dots + \mu_w \ge 0\). If \(\mu_w = 0\) (which in particular covers the base case \(|\mu| = 0\)), then \(\mu \in Y_{w - 1, h}\) and hence \(\mathcal{U}^\mu \in \mathcal{A}_{\mathrm{spin}}^{(w - 1)} \subset \mathcal{A}_*\) by definition.
+
+Now suppose \(\mu \in Y_{w, h}\) has \(\mu_w \ge 1\), and assume \(\mathcal{U}^\nu \in \mathcal{A}_*\) for every \(\nu \in Y_{w, h}\) with \(|\nu| < |\mu|\). Set \(\tilde\mu := \mu - (1^w) = (\mu_1 - 1, \dots, \mu_w - 1)\). Since \(\mu_1 \le h\) and \(\mu_w \ge 1\), we have \(\tilde\mu \in Y_{w, h - 1}\), so \(\Sigma^{\tilde\mu} W^* \in \mathcal{A}_{\mathrm{int}}^{(h - 1)} \subset \mathcal{A}_*\), and therefore the direct sum \(S_{B_n} \otimes \Sigma^{\tilde\mu} W^*\) belongs to \(\mathcal{A}_*\).
+
+Consider the restriction of the spinor representation \(S_{B_n}\) to the parabolic subgroup \(P_w \subset G\). The weights of \(S_{B_n}\) are all \(2^n\) vectors \((\pm \tfrac{1}{2}, \dots, \pm \tfrac{1}{2})\), each with multiplicity \(1\). Grouping them by the number \(k \in \{0, 1, \dots, w\}\) of entries equal to \(+\tfrac{1}{2}\) among the first \(w\) coordinates yields the Levi \(L_w\)-decomposition
+\[\operatorname{Res}^{G}_{L_w}(S_{B_n}) \;=\; \bigoplus_{k = 0}^{w} V_{L_w}^{((1/2)^k,\, (-1/2)^{w - k};\; (1/2)^h)}.\]
+Therefore the trivial bundle \(S_{B_n} \otimes \mathcal{O}_{Y_w}\) admits a \(P_w\)-equivariant filtration on \(Y_w\) whose associated graded pieces are \(\Lambda^k W^* \otimes \mathcal{S}_B^-(0)\) for \(0 \le k \le w\). Tensoring this filtration with \(\Sigma^{\tilde\mu} W^*\) gives a finite filtration of \(S_{B_n} \otimes \Sigma^{\tilde\mu} W^* \in \mathcal{A}_*\) with graded pieces
+\[\Lambda^k W^* \otimes \Sigma^{\tilde\mu} W^* \otimes \mathcal{S}_B^-(0) \qquad (0 \le k \le w).\]
+
+\begin{itemize}
+\tightlist
+\item
+  For \(k = w\), \(\Lambda^w W^* = \det(W^*)\), so the \(k = w\) piece is \(\det(W^*) \otimes \Sigma^{\tilde\mu} W^* \otimes \mathcal{S}_B^-(0) = \Sigma^{\tilde\mu + (1^w)} W^* \otimes \mathcal{S}_B^-(0) = \mathcal{U}^\mu\).
+\item
+  For \(0 \le k \le w - 1\), by Pieri's rule on \(\mathrm{GL}_w\), \(\Lambda^k W^* \otimes \Sigma^{\tilde\mu} W^*\) is a direct sum of bundles \(\Sigma^\nu W^*\) where \(\nu\) is obtained from \(\tilde\mu\) by adding \(k\) boxes in distinct rows. Since \(\tilde\mu_1 = \mu_1 - 1 \le h - 1\), every such \(\nu\) has \(\nu_1 \le \tilde\mu_1 + 1 = \mu_1 \le h\), so \(\nu \in Y_{w, h}\). Moreover, since \(k \le w - 1\), its size satisfies
+  \[|\nu| \;=\; |\tilde\mu| + k \;=\; |\mu| - w + k \;<\; |\mu|.\]
+  By the induction hypothesis, every summand \(\mathcal{U}^\nu = \Sigma^\nu W^* \otimes \mathcal{S}_B^-(0)\) belongs to \(\mathcal{A}_*\).
+\end{itemize}
+
+Since \(S_{B_n} \otimes \Sigma^{\tilde\mu} W^* \in \mathcal{A}_*\) and every graded piece with \(0 \le k \le w - 1\) lies in \(\mathcal{A}_*\), the remaining piece \(\mathcal{U}^\mu\) also lies in \(\mathcal{A}_*\).
+\end{proof}
+
+\section{\texorpdfstring{Spinor Fiberwise Orthogonal Vanishing and Pushforward of \(\mathcal{A}_*\)}{Spinor Fiberwise Orthogonal Vanishing and Pushforward of \textbackslash mathcal\{A\}\_*}}
+
+Consider the partial orthogonal flag variety \(\mathrm{OFl}(w, n; V) = G / P_{w, n}\) parametrizing flags \(W \subset \mathcal{U}_n \subset V\) of isotropic subspaces of dimensions \(w\) and \(n\), together with its natural projections
+\[Y_w = \mathrm{OGr}(w, V) \xleftarrow{\;\;q\;\;} \mathrm{OFl}(w, n; V) \xrightarrow{\;\;p\;\;} X_n = \mathrm{OGr}(n, V).\]
+The morphism \(p\) is the relative Grassmannian \(\mathrm{Gr}(w, \mathcal{U}_n) \to X_n\), while \(q\) is the relative spinor variety \(\mathrm{OGr}(h, W^\perp/W) \to Y_w\) with fiberwise tautological bundle \(\mathcal{U}_n / W\) of rank \(h = n - w\). Define the triangulated subcategory
+\[\mathcal{D}_h(-1) := \big\langle \Sigma^\nu \mathcal{U}_n^*(-1) \;\big|\; \nu \in Y_{n, h} \big\rangle \;\subset\; D^b(X_n).\]
+
+\begin{stmt}[Spinor fiberwise orthogonal vanishing]{Proposition 4.1}
+\emph{For every object \(Y \in \mathcal{A}_*^\perp \subset D^b(Y_w)\) and every Young diagram \(\nu \in Y_{n, h}\), we have}
+\[\operatorname{Hom}^\bullet_{X_n}\bigl(\Sigma^\nu \mathcal{U}_n^*(-1),\; R^\bullet p_* q^* Y\bigr) = 0.\]
+\emph{In particular, \(R^\bullet p_* q^*(\mathcal{A}_*^\perp) \subseteq \mathcal{D}_h(-1)^\perp\).}
+\end{stmt}
+
+\begin{proof}
+By adjunction \(p^* \dashv R^\bullet p_*\) and the projection formula for \(q\),
+\[\begin{aligned}
+\operatorname{Hom}^\bullet_{X_n}\bigl(\Sigma^\nu \mathcal{U}_n^*(-1),\; R^\bullet p_* q^* Y\bigr)
+&\cong \operatorname{Hom}^\bullet_{\mathrm{OFl}(w, n; V)}\bigl(p^*(\Sigma^\nu \mathcal{U}_n^*(-1)),\; q^* Y\bigr) \\
+&\cong H^\bullet\Bigl(Y_w,\; Y \otimes R^\bullet q_*\bigl(p^*(\Sigma^\nu \mathcal{U}_n(+1))\bigr)\Bigr).
+\end{aligned}\]
+On \(\mathrm{OFl}(w, n; V)\), we have the tautological short exact sequence \(0 \to W \to \mathcal{U}_n \to \mathcal{U}_n / W \to 0\). By \cite[{Proposition 2.3.1}]{Wey03}, \(p^*(\Sigma^\nu \mathcal{U}_n)\) admits a \(G\)-equivariant finite filtration whose associated graded pieces are direct sums of bundles \(\Sigma^\gamma W \otimes \Sigma^\alpha(\mathcal{U}_n / W)\) with \(\gamma \subseteq \nu\) and \(\alpha \subseteq \nu\). Since \(\nu \in Y_{n, h}\) satisfies \(\nu_1 \le h\), every such pair satisfies \(\gamma \in Y_{w, h}\) and \(\alpha \in Y_{h, h}\).
+
+Twisting this filtration by \(p^*\mathcal{O}_{X_n}(+1) = \mathcal{U}_{\mathrm{OFl}}^{((1/2)^w;\, (1/2)^h)}\) yields a \(G\)-equivariant filtration of \(p^*(\Sigma^\nu \mathcal{U}_n(+1))\) whose graded pieces are the irreducible \(L_{w, n}\)-homogeneous bundles
+\[\mathcal{U}_{\mathrm{OFl}}^{(\tfrac{1}{2} - \gamma_w, \dots, \tfrac{1}{2} - \gamma_1;\; \tfrac{1}{2} - \alpha_h, \dots, \tfrac{1}{2} - \alpha_1)}.\]
+We compute the pushforward along \(q: G / P_{w, n} \to G / P_w = Y_w\) via the Borel--Weil--Bott theorem for the Levi \(L_w\) acting on the fiber \(P_w / P_{w, n} \cong \mathrm{OGr}(h, 2h + 1)\): the \(\widetilde{\mathrm{GL}}_w\)-factor \((\tfrac{1}{2} - \gamma_w, \dots, \tfrac{1}{2} - \gamma_1)\) is constant along the fiber, while on the type-\(B_h\) factor we add \(\rho_{B_h} = (h - \tfrac{1}{2}, h - \tfrac{3}{2}, \dots, \tfrac{1}{2})\) to \((\tfrac{1}{2} - \alpha_h, \dots, \tfrac{1}{2} - \alpha_1)\) to obtain the integer vector \(v = (v_1, \dots, v_h)\) with
+\[v_j = (h - j + 1) - \alpha_{h - j + 1} \qquad (1 \le j \le h).\]
+Since \(\alpha \in Y_{h, h}\) satisfies \(0 \le \alpha_h \le \dots \le \alpha_1 \le h\), every coordinate satisfies
+\[-(h - 1) \;=\; 1 - h \;\le\; v_j \;\le\; h - 0 \;=\; h.\]
+Thus \(|v_j| \in \{0, 1, \dots, h\}\) for every \(j = 1, \dots, h\). For \(v\) to be \(B_h\)-regular (no zero coordinate and pairwise distinct absolute values), the set \(\{|v_1|, \dots, |v_h|\}\) must be equal to \(\{1, 2, \dots, h\}\). In that case, the sorted positive vector is \(\tilde v = (h, h - 1, \dots, 1)\), so the resulting \(B_h\)-highest weight is
+\[\tilde v - \rho_{B_h} = (h, h - 1, \dots, 1) - \bigl(h - \tfrac{1}{2}, h - \tfrac{3}{2}, \dots, \tfrac{1}{2}\bigr) = \bigl(\tfrac{1}{2}, \tfrac{1}{2}, \dots, \tfrac{1}{2}\bigr).\]
+Consequently, the pushforward along \(q\) of each graded piece is either \(0\) or a shift of
+\[\mathcal{U}_{Y_w}^{(\tfrac{1}{2} - \gamma_w, \dots, \tfrac{1}{2} - \gamma_1;\; (1/2)^h)} \;\cong\; \bigl(\mathcal{U}_{Y_w}^{(\gamma_1 - \tfrac{1}{2}, \dots, \gamma_w - \tfrac{1}{2};\; (1/2)^h)}\bigr)^* \;=\; (\mathcal{U}^\gamma)^*.\]
+
+Therefore \(R^\bullet q_*(p^*(\Sigma^\nu \mathcal{U}_n(+1)))\) belongs to \(\langle (\mathcal{U}^\gamma)^* \mid \gamma \in Y_{w, h} \rangle \subset D^b(Y_w)\). By Proposition 3.2, every \(\mathcal{U}^\gamma\) (\(\gamma \in Y_{w, h}\)) lies in \(\mathcal{A}_*\). Since \(Y \in \mathcal{A}_*^\perp\), we have
+\[H^\bullet\bigl(Y_w,\; Y \otimes (\mathcal{U}^\gamma)^*\bigr) \;\cong\; \operatorname{Hom}^\bullet_{Y_w}(\mathcal{U}^\gamma,\; Y) \;=\; 0 \qquad (\forall\, \gamma \in Y_{w, h}),\]
+and hence \(\operatorname{Hom}^\bullet_{X_n}(\Sigma^\nu \mathcal{U}_n^*(-1), R^\bullet p_* q^* Y) = 0\).
+\end{proof}
+
+\begin{stmt}[Pushforward of \(\mathcal{A}_*\)]{Proposition 4.2}
+\emph{Under the transform \(R^\bullet p_* q^*: D^b(Y_w) \to D^b(X_n)\):}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{For every \(\mu \in Y_{w - 1, h}\) (padded with \(\mu_w = 0\)), \(R^\bullet p_* q^*(\mathcal{U}^\mu) \cong \Sigma^\mu \mathcal{U}_n^*(-1)\) (concentrated in degree \(0\)).}
+\item
+  \emph{For every \(\mu \in Y_{w, h - 1}\), \(R^\bullet p_* q^*(\Sigma^\mu W^*) \cong \Sigma^\mu \mathcal{U}_n^*\) (concentrated in degree \(0\)).}
+\item
+  \emph{For every object \(X \in \mathcal{A}_*\), we have both}
+  \[R^\bullet p_* q^* X \;\in\; \big\langle \mathcal{F}^\lambda(-1),\; \mathcal{F}^{\lambda'} \;\big|\; \lambda \in Y_{h, w - 1},\; \lambda' \in Y_{h - 1, w} \big\rangle \;\subseteq\; \mathcal{T}^*(2h - 1)\]
+  \emph{and}
+  \[S_{B_n} \otimes R^\bullet p_* q^* X \;\in\; \mathcal{D}_h(-1).\]
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\tightlist
+\item
+  Fix \(\mu = (\mu_1, \dots, \mu_{w - 1}, 0) \in Y_{w - 1, h}\). On \(\mathrm{OFl}(w, n; V) = G / P_{w, n}\), restricting the \(L_w\)-representation \(V_{L_w}^{(\mu - (1/2)^w;\, (1/2)^h)}\) to \(P_{w, n}\) yields a filtration whose graded pieces are the irreducible \(L_{w, n}\)-representations of highest weights
+  \[\Bigl(\underbrace{\mu_1 - \tfrac{1}{2},\; \dots,\; \mu_{w - 1} - \tfrac{1}{2},\; -\tfrac{1}{2}}_{w};\; \underbrace{\tfrac{1}{2}, \dots, \tfrac{1}{2}}_{k},\; \underbrace{-\tfrac{1}{2}, \dots, -\tfrac{1}{2}}_{h - k}\Bigr) \qquad (0 \le k \le h).\]
+\end{enumerate}
+
+Applying Borel--Weil--Bott on the relative Grassmannian \(p: G / P_{w, n} \to X_n\) to each graded piece, we add \(\rho_{A_{n-1}} = (n - 1, \dots, h; h - 1, \dots, 0)\) to form \(u^{(k)}\). Look at the \(w\)-th and \((w+1)\)-st entries of \(u^{(k)}\):
+
+\begin{itemize}
+\tightlist
+\item
+  The \(w\)-th entry is \(-\tfrac{1}{2} + h = h - \tfrac{1}{2}\).
+\item
+  Whenever \(k \ge 1\), the \((w+1)\)-st entry is \(+\tfrac{1}{2} + (h - 1) = h - \tfrac{1}{2}\).
+\end{itemize}
+
+Hence for every \(1 \le k \le h\), the \(w\)-th and \((w+1)\)-st entries of \(u^{(k)}\) coincide, so Borel--Weil--Bott kills the entire \(k \ge 1\) part of the filtration. For the unique surviving piece \(k = 0\), the vector
+\[u^{(0)} = \Bigl(\mu_1 + n - \tfrac{3}{2},\; \dots,\; \mu_{w - 1} + h + \tfrac{1}{2},\; h - \tfrac{1}{2};\; h - \tfrac{3}{2},\; \dots,\; -\tfrac{1}{2}\Bigr)\]
+is strictly decreasing (zero inversions, degree \(0\)), yielding
+\[R^\bullet p_* q^*(\mathcal{U}^\mu) \;\cong\; \mathcal{U}_{X_n}^{(\mu_1 - 1/2,\, \dots,\, \mu_{w - 1} - 1/2,\, (-1/2)^{h + 1})} \;=\; \Sigma^\mu \mathcal{U}_n^*(-1).\]
+
+\begin{enumerate}
+\def\labelenumi{(\arabic{enumi})}
+\setcounter{enumi}{1}
+\item
+  For \(\mu \in Y_{w, h - 1}\), the concatenated vector \((\mu; 0^h) + \rho_{A_{n-1}}\) is strictly decreasing, so Borel--Weil--Bott on \(\mathrm{Gr}(w, \mathcal{U}_n)\) gives \(R^\bullet p_* q^*(\Sigma^\mu W^*) \cong \Sigma^\mu \mathcal{U}_n^*\) in degree \(0\).
+\item
+  By (1) and (2), it suffices to verify both inclusions on the generators \(\Sigma^\mu \mathcal{U}_n^*(-1)\) (\(\mu \in Y_{w - 1, h}\)) and \(\Sigma^\mu \mathcal{U}_n^*\) (\(\mu \in Y_{w, h - 1}\)):
+\end{enumerate}
+
+\begin{itemize}
+\item
+  For \(\mu \in Y_{w - 1, h}\), Lemma 2.3 gives
+  \[\Sigma^\mu \mathcal{U}_n^*(-1) \;\in\; \big\langle \Sigma^\lambda \mathcal{U}_n(-1) \;\big|\; \lambda \in Y_{h, w - 1} \big\rangle \;=\; \big\langle \mathcal{F}^\lambda(-1) \;\big|\; \lambda \in Y_{h, w - 1} \big\rangle.\]
+  Twisting by \(\mathcal{O}_{X_n}(-2h + 1)\) sends \(\mathcal{F}^\lambda(-1)\) to \(\mathcal{F}^\lambda(-2h) \in \mathcal{A}_{2h}^* \subset \mathcal{T}^*\) (since \(Y_{h, w - 1} = Y_{h, n - 1 - h}\)), so \(\Sigma^\mu \mathcal{U}_n^*(-1) \in \mathcal{T}^*(2h - 1)\). Moreover, since \(Y_{w - 1, h} \subset Y_{n, h}\), we have \(\Sigma^\mu \mathcal{U}_n^*(-1) \in \mathcal{D}_h(-1)\), and hence \(S_{B_n} \otimes \Sigma^\mu \mathcal{U}_n^*(-1) \cong (\Sigma^\mu \mathcal{U}_n^*(-1))^{\oplus 2^n} \in \mathcal{D}_h(-1)\).
+\item
+  For \(\mu \in Y_{w, h - 1}\), Lemma 2.3 gives
+  \[\Sigma^\mu \mathcal{U}_n^* \;\in\; \big\langle \Sigma^\lambda \mathcal{U}_n \;\big|\; \lambda \in Y_{h - 1, w} \big\rangle \;=\; \big\langle \mathcal{F}^\lambda \;\big|\; \lambda \in Y_{h - 1, w} \big\rangle.\]
+  Twisting by \(\mathcal{O}_{X_n}(-2h + 1)\) sends \(\mathcal{F}^\lambda\) to \(\mathcal{F}^\lambda(-(2(h - 1) + 1)) \in \mathcal{A}_{2h - 1}^* \subset \mathcal{T}^*\) (since \(Y_{h - 1, w} = Y_{h - 1, n - 1 - (h - 1)}\)), so \(\Sigma^\mu \mathcal{U}_n^* \in \mathcal{T}^*(2h - 1)\). Finally, restricting \(S_{B_n}\) to \(P_n \subset G\) gives a \(P_n\)-equivariant filtration of \(S_{B_n} \otimes \mathcal{O}_{X_n}\) on \(X_n\) with graded pieces \(\Lambda^k \mathcal{U}_n^*(-1)\) (\(0 \le k \le n\)). Tensoring with \(\Sigma^\mu \mathcal{U}_n^*\) yields a filtration of \(S_{B_n} \otimes \Sigma^\mu \mathcal{U}_n^*\) with graded pieces \(\Lambda^k \mathcal{U}_n^* \otimes \Sigma^\mu \mathcal{U}_n^*(-1)\). Since \(\mu_1 \le h - 1\), Pieri's rule implies that every irreducible summand \(\Sigma^\nu \mathcal{U}_n^*(-1)\) satisfies \(\nu_1 \le \mu_1 + 1 \le h\), i.e.~\(\nu \in Y_{n, h}\); hence \(S_{B_n} \otimes \Sigma^\mu \mathcal{U}_n^* \in \mathcal{D}_h(-1)\). \qedhere
+\end{itemize}
+\end{proof}
+
+\section{The Exact Spinor Pushforward Triangle}
+
+For any Young diagram \(\beta = (\beta_1, \dots, \beta_h) \in Y_{h, w}\) with \(\beta_1 = w\), define
+\[\bar\beta := (\beta_2, \dots, \beta_h) \in Y_{h - 1, w}, \qquad \beta' := (\beta_2 + 1, \dots, \beta_h + 1) \in Y_{h - 1, w + 1},\]
+and consider the \(G\)-equivariant spinor-twisted vector bundle on \(Y_w = \mathrm{OGr}(w, V)\):
+\[\mathcal{S}_B^-(\beta) := \mathcal{U}_{Y_w}^{((-1/2)^w;\; \beta + (1/2)^h)} = \det(W)^{1/2} \otimes (W^\perp/W)^{[\beta + (1/2)^h]}.\]
+We first establish a degree-\(0\) pushforward formula for the dual-twist counterpart \(\mathcal{L}'(\gamma)\) on \(Y_{w'} = \mathrm{OGr}(w', V)\).
+
+\begin{stmt}{Lemma 5.1}
+\emph{Let \(1 \le w' \le n\), \(h' := n - w'\), and let \(\gamma = (\gamma_1, \dots, \gamma_{h'}) \in Y_{h', w' - 1}\) (when \(w' = n\), \(h' = 0\) and \(\gamma = \emptyset\)). Let \(Y_{w'} \xleftarrow{q'} \mathrm{OFl}(w', n; V) \xrightarrow{p'} X_n\) be the incidence correspondence (with \(p' = q' = \mathrm{id}_{X_n}\) when \(w' = n\)), and set}
+\[\mathcal{L}'(\gamma) := \mathcal{U}_{Y_{w'}}^{((1/2)^{w'};\; \gamma + (1/2)^{h'})} = \det(W'^*)^{1/2} \otimes (W'^\perp/W')^{[\gamma + (1/2)^{h'}]}\]
+\emph{(so \(\mathcal{L}'(\emptyset) = \mathcal{O}_{X_n}(+1)\) when \(w' = n, h' = 0\)). Then \(\lambda := \gamma + (1^{h'}) \in Y_{h', w'}\) satisfies \(h(\lambda) + w(\lambda) \le n\), and}
+\[R^\bullet p'_* q'^* \mathcal{L}'(\gamma) \;\cong\; \mathcal{F}^{\gamma + (1^{h'})}(+1)\]
+\emph{in \(D^G(X_n)\), concentrated in degree \(0\).}
+\end{stmt}
+
+\begin{proof}
+When \(w' = n\) (\(h' = 0\)), \(\gamma = \emptyset\) and \(\mathcal{L}'(\emptyset) = \mathcal{O}_{X_n}(+1) = \mathcal{F}^{\emptyset}(+1)\) tautologically. Assume \(1 \le w' \le n - 1\) (so \(h' \ge 1\)). Since \(\gamma \in Y_{h', w' - 1}\), the diagram \(\lambda := \gamma + (1^{h'})\) lies in \(Y_{h', w'}\) and satisfies \(h(\lambda) + w(\lambda) \le h' + w' = n\), so \(\mathcal{F}^\lambda\) is canonically defined by Section 2.2. We verify both conditions of Lemma 2.2 for \(F := R^\bullet p'_* q'^* \mathcal{L}'(\gamma) \otimes \mathcal{O}_{X_n}(-1)\):
+
+\emph{Condition (1) and vanishing of \(R^{>0} p'_*\):} Restricting \(V_{L_{w'}}^{((1/2)^{w'};\, \gamma + (1/2)^{h'})}\) to \(P_{w', n}\) filters \(q'^*\mathcal{L}'(\gamma)\) by irreducible \(L_{w', n}\)-bundles of highest weights \(((\tfrac{1}{2})^{w'}; \eta_1, \dots, \eta_{h'})\), where \(\eta = (\eta_1 \ge \dots \ge \eta_{h'}) \in (\tfrac{1}{2} + \mathbb{Z})^{h'}\) runs over the \(\widetilde{\mathrm{GL}}_{h'}\)-highest weights occurring in \(\operatorname{Res}^{\mathrm{Spin}(2h' + 1)}_{\widetilde{\mathrm{GL}}_{h'}}(V_{B_{h'}}^{[\gamma + (1/2)^{h'}]})\). By Lemma 2.4 applied with \(m = h'\) and \(\kappa = \gamma + (\tfrac{1}{2})^{h'}\), every such \(\eta\) satisfies
+\[\eta_i \;\le\; \gamma_i + \tfrac{1}{2} \qquad \text{and} \qquad -\eta_{h' + 1 - i} \;\le\; \gamma_i + \tfrac{1}{2} \qquad (1 \le i \le h').\]
+In particular, \(\eta_1 \le \gamma_1 + \tfrac{1}{2} \le w' - \tfrac{1}{2}\).
+
+Applying Borel--Weil--Bott on the relative Grassmannian \(p': G / P_{w', n} \to X_n\) to \(((\tfrac{1}{2})^{w'}; \eta_1, \dots, \eta_{h'})\), we add \(\rho_{A_{n-1}} = (n - 1, \dots, h'; h' - 1, \dots, 0)\) to obtain
+\[u = \Bigl(\underbrace{n - \tfrac{1}{2},\; n - \tfrac{3}{2},\; \dots,\; h' + \tfrac{1}{2}}_{w'};\; \eta_1 + h' - 1,\; \dots,\; \eta_{h'}\Bigr).\]
+Since \(\eta_1 \le w' - \tfrac{1}{2}\), we have \(\eta_1 + h' - 1 \le w' + h' - \tfrac{3}{2} = n - \tfrac{3}{2}\).
+
+\begin{itemize}
+\tightlist
+\item
+  If \(\eta_1 \ge \tfrac{3}{2}\), then \(\eta_1 + h' - 1 \in \{h' + \tfrac{1}{2}, \dots, n - \tfrac{3}{2}\}\), which collides with one of the first \(w'\) entries of \(u\), so the cohomology vanishes.
+\item
+  If \(\eta_1 \le \tfrac{1}{2}\), then \(\eta_1 + h' - 1 \le h' - \tfrac{1}{2} < h' + \tfrac{1}{2}\), so \(u\) is strictly decreasing (zero inversions, degree \(0\)), yielding the \(\mathcal{U}_n^*\)-weight \(((\tfrac{1}{2})^{w'}, \eta_1, \dots, \eta_{h'})\).
+\end{itemize}
+
+Twisting by \(\mathcal{O}_{X_n}(-1)\) subtracts \(\tfrac{1}{2}\) from every coordinate, yielding \((0^{w'}, \eta_1 - \tfrac{1}{2}, \dots, \eta_{h'} - \tfrac{1}{2})\) in \(\mathcal{U}_n^*\)-weights, which is \(\Sigma^\mu \mathcal{U}_n\) for \(\mu = (\tfrac{1}{2} - \eta_{h'}, \dots, \tfrac{1}{2} - \eta_1)\). Since \(\eta_1 \le \tfrac{1}{2}\) and \(-\eta_{h' + 1 - i} \le \gamma_i + \tfrac{1}{2}\), we have \(0 \le \mu_i \le \gamma_i + 1 = \lambda_i\) for all \(1 \le i \le h'\), i.e.~\(0 \subseteq \mu \subseteq \lambda\). Thus \(R^{>0} p'_* q'^* \mathcal{L}'(\gamma) = 0\) and \(F \in \langle \Sigma^\mu \mathcal{U}_n \mid 0 \subseteq \mu \subseteq \lambda \rangle \subset D^G(X_n)\).
+
+\emph{Condition (2):} Let \(\mu\) be any Young diagram with \(0 \subseteq \mu \subseteq \lambda\) (so \(h(\mu) \le h'\)). By adjunction \(p'^* \dashv R^\bullet p'_*\) and the projection formula for \(q'\),
+\[\operatorname{Ext}^\bullet_{G, X_n}\bigl(\Sigma^\mu \mathcal{U}_n(+1),\; R^\bullet p'_* q'^* \mathcal{L}'(\gamma)\bigr) \;\cong\; H^\bullet\Bigl(Y_{w'},\; R^\bullet q'_*\bigl(p'^*(\Sigma^\mu \mathcal{U}_n^*(-1))\bigr) \otimes \mathcal{L}'(\gamma)\Bigr)^G.\]
+On \(\mathrm{OFl}(w', n; V)\), the exact sequence \(0 \to (\mathcal{U}_n / W')^* \to \mathcal{U}_n^* \to W'^* \to 0\) filters \(p'^*(\Sigma^\mu \mathcal{U}_n^*(-1))\) by irreducible \(L_{w', n}\)-bundles of highest weights \((\tau_1 - \tfrac{1}{2}, \dots, \tau_{w'} - \tfrac{1}{2};\; \alpha_1 - \tfrac{1}{2}, \dots, \alpha_{h'} - \tfrac{1}{2})\), where \(\tau, \alpha\) are non-negative Young diagrams satisfying \(|\tau| + |\alpha| = |\mu|\) and \(\alpha \subseteq \mu \subseteq \lambda\) (in particular \(h(\alpha) \le h'\)). Applying Borel--Weil--Bott along the fiber \(P_{w'} / P_{w', n} \cong \mathrm{OGr}(h', 2h' + 1)\) of \(q'\):
+
+\begin{itemize}
+\tightlist
+\item
+  If \(\alpha_{h'} = 0\), adding \(\rho_{B_{h'}}\) to \((\alpha_1 - \tfrac{1}{2}, \dots, \alpha_{h'} - \tfrac{1}{2})\) gives last coordinate \(-\tfrac{1}{2} + \tfrac{1}{2} = 0\), so \(R^\bullet q'_* = 0\).
+\item
+  If \(\alpha_{h'} \ge 1\), the weight \((\alpha_1 - \tfrac{1}{2}, \dots, \alpha_{h'} - \tfrac{1}{2})\) is \(B_{h'}\)-dominant, so \(R^\bullet q'_*\) is concentrated in degree \(0\) and equals \(\mathcal{U}_{Y_{w'}}^{(\tau - (1/2)^{w'};\; \alpha - (1/2)^{h'})}\).
+\end{itemize}
+
+Tensoring with \(\mathcal{L}'(\gamma) = \mathcal{U}_{Y_{w'}}^{((1/2)^{w'};\; \gamma + (1/2)^{h'})}\) cancels the \(\pm \tfrac{1}{2}\) shifts on the first \(w'\) coordinates, leaving
+\[H^\bullet\Bigl(Y_{w'},\; \Sigma^\tau W'^* \otimes (W'^\perp/W')^{[\alpha - (1/2)^{h'}]} \otimes (W'^\perp/W')^{[\gamma + (1/2)^{h'}]}\Bigr)^G.\]
+Since \(\tau\) has all entries \(\ge 0\) and every irreducible \(B_{h'}\)-summand \((W'^\perp/W')^{[\kappa]}\) has \(\kappa \ge 0\), the concatenated weight \((\tau; \kappa)\) has all non-negative coordinates. By Borel--Weil--Bott on \(Y_{w'}\), a \(G\)-invariant cohomology class \(V_{B_n}^{[0]}\) occurs if and only if \(\tau = 0\) and \(\kappa = 0\) (in degree \(0\)). By Schur's lemma and self-duality of \(B_{h'}\)-representations, \(\kappa = 0\) occurs in \(V_{B_{h'}}^{[\alpha - (1/2)^{h'}]} \otimes V_{B_{h'}}^{[\gamma + (1/2)^{h'}]}\) if and only if \(\alpha - (\tfrac{1}{2})^{h'} = \gamma + (\tfrac{1}{2})^{h'}\), i.e.~\(\alpha = \gamma + (1^{h'}) = \lambda\), with multiplicity \(1\). Since \(\alpha \subseteq \mu \subseteq \lambda\), this occurs if and only if \(\mu = \lambda\) (with \(\alpha = \lambda\) and \(\tau = 0\)), yielding \(\mathbf{k}[0]\) for \(\mu = \lambda\) and \(0\) for \(0 \subseteq \mu \subsetneq \lambda\). By Lemma 2.2, \(F \cong \mathcal{F}^\lambda\), i.e.~\(R^\bullet p'_* q'^* \mathcal{L}'(\gamma) \cong \mathcal{F}^{\gamma + (1^{h'})}(+1)\).
+\end{proof}
+
+\begin{stmt}[Exact spinor pushforward triangle]{Proposition 5.2}
+\emph{Let \(1 \le w \le n - 1\), \(h = n - w\), and let \(\beta \in Y_{h, w}\) satisfy \(\beta_1 = w\). Set \(\bar\beta := (\beta_2, \dots, \beta_h) \in Y_{h - 1, w}\) and \(\beta' := (\beta_2 + 1, \dots, \beta_h + 1) \in Y_{h - 1, w + 1}\). Then:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{\(R^k p_* q^* \mathcal{S}_B^-(\beta) = 0\) for all \(k \notin \{0, w\}\);}
+\item
+  \emph{\(R^0 p_* q^* \mathcal{S}_B^-(\beta) \cong \mathcal{F}^\beta(-1)\) in \(D^G(X_n)\);}
+\item
+  \emph{\(R^w p_* q^* \mathcal{S}_B^-(\beta) \cong \mathcal{F}^{\beta'}(+1)\) in \(D^G(X_n)\).}
+\end{enumerate}
+
+\emph{Consequently, upon choosing equivariant identifications in (2) and (3), the canonical truncation triangle of \(R^\bullet p_* q^* \mathcal{S}_B^-(\beta)\) yields a distinguished triangle in \(D^b(X_n)\):}
+\[\mathcal{F}^\beta(-1) \longrightarrow R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \longrightarrow \mathcal{F}^{\beta'}(+1)[-w] \xrightarrow{\;+1\;}.\]
+\end{stmt}
+
+\begin{proof}
+\textbf{Step 1: Cohomology degrees and weight-for-weight filtration analysis.}
+Restricting \(V_{L_w}^{((-1/2)^w;\, \beta + (1/2)^h)}\) to \(P_{w, n}\) yields a \(G\)-equivariant filtration of \(q^* \mathcal{S}_B^-(\beta)\) whose associated graded pieces are the irreducible \(L_{w, n}\)-bundles of highest weights \(((-\tfrac{1}{2})^w; \gamma_1, \dots, \gamma_h)\), where \(\gamma = (\gamma_1 \ge \dots \ge \gamma_h) \in (\tfrac{1}{2} + \mathbb{Z})^h\) runs over the \(\widetilde{\mathrm{GL}}_h\)-highest weights occurring in \(\operatorname{Res}^{\mathrm{Spin}(2h + 1)}_{\widetilde{\mathrm{GL}}_h}(V_{B_h}^{[\beta + (1/2)^h]})\). By Lemma 2.4 applied with \(m = h\) and \(\kappa = \beta + (\tfrac{1}{2})^h\), every such \(\gamma\) satisfies \(\gamma_i \le \beta_i + \tfrac{1}{2}\) and \(-\gamma_{h + 1 - i} \le \beta_i + \tfrac{1}{2}\) for all \(1 \le i \le h\); in particular \(|\gamma_i| \le w + \tfrac{1}{2}\).
+
+Apply Borel--Weil--Bott on the relative Grassmannian \(p: G / P_{w, n} \to X_n\) to \(((-\tfrac{1}{2})^w; \gamma_1, \dots, \gamma_h)\). Adding \(\rho_{A_{n-1}} = (n - 1, \dots, h; h - 1, \dots, 0)\) yields
+\[u = \Bigl(\underbrace{n - \tfrac{3}{2},\; n - \tfrac{5}{2},\; \dots,\; h - \tfrac{1}{2}}_{w};\; \gamma_1 + h - 1,\; \gamma_2 + h - 2,\; \dots,\; \gamma_h\Bigr).\]
+The first \(w\) coordinates form the contiguous set of \(w\) half-integers \(\{h - \tfrac{1}{2}, h + \tfrac{1}{2}, \dots, n - \tfrac{3}{2}\}\), while \(\gamma_1 + h - 1 \le (w + \tfrac{1}{2}) + h - 1 = n - \tfrac{1}{2}\). Three mutually exclusive cases arise:
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Case A (\(\gamma_1 \le -\tfrac{1}{2}\)):} Then \(\gamma_1 + h - 1 \le h - \tfrac{3}{2} < h - \tfrac{1}{2}\), so \(u\) is strictly decreasing (degree \(0\)), yielding the \(\mathcal{U}_n^*\)-weight \(((-\tfrac{1}{2})^w, \gamma_1, \dots, \gamma_h)\), all of whose coordinates are \(\le -\tfrac{1}{2}\). Dualizing to \(\mathcal{U}_n\)-weights and twisting by \(\mathcal{O}_{X_n}(+1)\) gives \(\Sigma^\mu \mathcal{U}_n\) with \(\mu = (-\gamma_h - \tfrac{1}{2}, \dots, -\gamma_1 - \tfrac{1}{2})\), which by Lemma 2.4 satisfies \(0 \subseteq \mu \subseteq \beta\).
+\item
+  \emph{Case B (\(\tfrac{1}{2} \le \gamma_1 \le w - \tfrac{1}{2}\)):} Then \(\gamma_1 + h - 1 \in \{h - \tfrac{1}{2}, \dots, n - \tfrac{3}{2}\}\), colliding with one of the first \(w\) coordinates of \(u\); cohomology vanishes.
+\item
+  \emph{Case C (\(\gamma_1 = w + \tfrac{1}{2}\)):} Then \(\gamma_1 + h - 1 = n - \tfrac{1}{2}\) is strictly greater than all \(w\) entries on the left. Since \(\gamma_2 \le w + \tfrac{1}{2}\), we have \(\gamma_2 + h - 2 \le n - \tfrac{3}{2}\); if \(\gamma_2 \ge \tfrac{3}{2}\), then \(\gamma_2 + h - 2 \in \{h - \tfrac{1}{2}, \dots, n - \tfrac{3}{2}\}\) collides and vanishes. Thus only \(\gamma_2 \le \tfrac{1}{2}\) survives, in which case \(\gamma_2 + h - 2 \le h - \tfrac{3}{2} < h - \tfrac{1}{2}\) causes no further inversions. Hence the inversion count is exactly \(w\) (degree \(w\)), and sorting \(u\) and subtracting \(\rho_{A_{n-1}}\) yields the \(\mathcal{U}_n^*\)-weight
+  \[\bigl(\underbrace{+\tfrac{1}{2}, \dots, +\tfrac{1}{2}}_{w + 1},\; \gamma_2, \dots, \gamma_h\bigr).\]
+  Moreover, since \(\gamma_1 = w + \tfrac{1}{2} = \beta_1 + \tfrac{1}{2}\) attains the maximum value of the first coordinate on the weight polytope of \(V_{B_h}^{[\beta + (1/2)^h]}\), the \((x_1 = w + \tfrac{1}{2})\)-eigenspace of \(V_{B_h}^{[\beta + (1/2)^h]}\) is the irreducible \(B_{h - 1}\)-representation \(V_{B_{h - 1}}^{[\bar\beta + (1/2)^{h - 1}]}\). Therefore \((\gamma_2, \dots, \gamma_h)\) runs over the exact \(\widetilde{\mathrm{GL}}_{h - 1}\)-highest weights of \(V_{B_{h - 1}}^{[\bar\beta + (1/2)^{h - 1}]}\) with \(\gamma_2 \le \tfrac{1}{2}\), with the exact same multiplicities as in the proof of Lemma 5.1 for \(R^0 p'_* q'^* \mathcal{L}'(\bar\beta)\) (and by Lemma 2.4 for \(B_{h - 1}\), every resulting \(\mathcal{U}_n\)-weight shifted by \(+\tfrac{1}{2}\) satisfies \(0 \subseteq \nu \subseteq \beta'\); for \(h = 1\), there is a single weight \(\gamma = (w + \tfrac{1}{2})\) giving \(((\tfrac{1}{2})^n) = \mathcal{O}_{X_n}(+1)\)).
+\end{itemize}
+
+In the \(G\)-equivariant spectral sequence \(E_1^{a, b} \Rightarrow R^{a + b} p_* q^* \mathcal{S}_B^-(\beta)\) associated to the filtration of \(q^* \mathcal{S}_B^-(\beta)\), every nonzero \(E_1\)-term is an irreducible \(G\)-homogeneous bundle on \(X_n\) sitting in total degree \(0\) (Case A, with all \(\mathcal{U}_n^*\)-coordinates \(\le -\tfrac{1}{2}\)) or total degree \(w\) (Case C, with first \(w + 1\) coordinates equal to \(+\tfrac{1}{2}\)). Because any \(G\)-equivariant morphism between irreducible homogeneous vector bundles on \(X_n = G / P_n\) is induced by a \(P_n\)-module homomorphism (which in particular is \(L_n\)-equivariant), \(\operatorname{Hom}_G\) between irreducible homogeneous bundles of distinct \(L_n\)-highest weights vanishes. Since the \(L_n\)-weights of Case A and Case C are disjoint, every differential vanishes identically (even when \(w = 1\), where total degrees \(0\) and \(1\) are adjacent). This proves (1), shows that
+\[R^0 p_* q^* \mathcal{S}_B^-(\beta) \;\in\; \big\langle \Sigma^\mu \mathcal{U}_n(-1) \;\big|\; 0 \subseteq \mu \subseteq \beta \big\rangle, \qquad R^w p_* q^* \mathcal{S}_B^-(\beta) \;\in\; \big\langle \Sigma^\nu \mathcal{U}_n(+1) \;\big|\; 0 \subseteq \nu \subseteq \beta' \big\rangle\]
+in \(D^G(X_n)\), and establishes the exact rank equality
+\[\operatorname{rk} R^w p_* q^* \mathcal{S}_B^-(\beta) \;=\; \operatorname{rk} R^0 p'_* q'^* \mathcal{L}'(\bar\beta) \;=\; \operatorname{rk} \mathcal{F}^{\beta'}(+1).\]
+Since \(R^k p_* q^* \mathcal{S}_B^-(\beta) = 0\) for \(k \notin \{0, w\}\), the canonical truncation triangle in \(D^G(X_n)\) reads
+\[R^0 p_* q^* \mathcal{S}_B^-(\beta) \longrightarrow R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \longrightarrow R^w p_* q^* \mathcal{S}_B^-(\beta)[-w] \xrightarrow{\;+1\;}.\]
+
+\textbf{Step 2: Identification of \(R^0 p_* q^* \mathcal{S}_B^-(\beta) \cong \mathcal{F}^\beta(-1)\).}
+We first verify that for every \(\mu \in Y_{h, w}\) and every \(\nu \in Y_{h - 1, w + 1}\),
+\[\operatorname{Ext}^\bullet_{G, X_n}\bigl(\Sigma^\mu \mathcal{U}_n(-1),\; \Sigma^\nu \mathcal{U}_n(+1)\bigr) = 0.\]
+Indeed, \((\Sigma^\mu \mathcal{U}_n(-1))^* \otimes \Sigma^\nu \mathcal{U}_n(+1) \cong \Sigma^{\mu + (1^n)} \mathcal{U}_n^* \otimes \Sigma^\nu \mathcal{U}_n\). Let \(\Sigma^\tau \mathcal{U}_n^*\) be any irreducible summand of this tensor product. Since \(\mu + (1^n)\) has all \(n\) entries \(\ge 1\), while \(\mathrm{dual}(\nu) = (0^{w + 1}, -\nu_{h - 1}, \dots, -\nu_1)\) has first entry \(0\), Weyl's inequality gives
+\[\tau_1 \;\ge\; (\mu + (1^n))_n + \mathrm{dual}(\nu)_1 \;=\; 1 + 0 \;=\; 1.\]
+Hence \((\tau + \rho_{B_n})_1 = \tau_1 + n - \tfrac{1}{2} \ge n + \tfrac{1}{2} > n - \tfrac{1}{2} = (\rho_{B_n})_1\), so Borel--Weil--Bott on \(X_n\) yields \(H^\bullet(X_n, \Sigma^\tau \mathcal{U}_n^*)^G = 0\).
+
+Consequently, for every \(0 \subseteq \mu \subseteq \beta\), we have \(\operatorname{Ext}^\bullet_{G, X_n}(\Sigma^\mu \mathcal{U}_n(-1), R^w p_* q^* \mathcal{S}_B^-(\beta)) = 0\). Applying the functor \(\operatorname{Ext}^\bullet_{G, X_n}(\Sigma^\mu \mathcal{U}_n(-1), -)\) to the truncation triangle gives
+\[\begin{aligned}
+\operatorname{Ext}^\bullet_{G, X_n}\bigl(\Sigma^\mu \mathcal{U}_n(-1),\; R^0 p_* q^* \mathcal{S}_B^-(\beta)\bigr)
+&\cong \operatorname{Ext}^\bullet_{G, X_n}\bigl(\Sigma^\mu \mathcal{U}_n(-1),\; R^\bullet p_* q^* \mathcal{S}_B^-(\beta)\bigr) \\
+&\cong H^\bullet\Bigl(Y_w,\; R^\bullet q_*\bigl(p^*(\Sigma^\mu \mathcal{U}_n^*(+1))\bigr) \otimes \mathcal{S}_B^-(\beta)\Bigr)^G.
+\end{aligned}\]
+Filtering \(p^*(\Sigma^\mu \mathcal{U}_n^*(+1))\) by irreducible \(L_{w, n}\)-bundles of highest weights \((\tau_1 + \tfrac{1}{2}, \dots, \tau_w + \tfrac{1}{2};\; \alpha_1 + \tfrac{1}{2}, \dots, \alpha_h + \tfrac{1}{2})\) (with \(\tau, \alpha \ge 0\), \(|\tau| + |\alpha| = |\mu|\), \(\alpha \subseteq \mu \subseteq \beta\)), the fiberwise weight \((\alpha_1 + \tfrac{1}{2}, \dots, \alpha_h + \tfrac{1}{2})\) is already \(B_h\)-dominant, so Borel--Weil--Bott along \(q\) yields \(\mathcal{U}_{Y_w}^{(\tau + (1/2)^w;\; \alpha + (1/2)^h)}\) in degree \(0\). Tensoring with \(\mathcal{S}_B^-(\beta) = \mathcal{U}_{Y_w}^{((-1/2)^w;\; \beta + (1/2)^h)}\) cancels the \(\pm \tfrac{1}{2}\) shifts on the first \(w\) coordinates, leaving
+\[H^\bullet\Bigl(Y_w,\; \Sigma^\tau W^* \otimes (W^\perp/W)^{[\alpha + (1/2)^h]} \otimes (W^\perp/W)^{[\beta + (1/2)^h]}\Bigr)^G.\]
+Just as in Lemma 5.1, since \(\tau \ge 0\), a \(G\)-invariant class occurs if and only if \(\tau = 0\) and \(\alpha = \beta\) (in degree \(0\), multiplicity \(1\)). Since \(\alpha \subseteq \mu \subseteq \beta\), this forces \(\mu = \beta\), giving \(\mathbf{k}[0]\) if \(\mu = \beta\) and \(0\) if \(0 \subseteq \mu \subsetneq \beta\). By Lemma 2.2, \(R^0 p_* q^* \mathcal{S}_B^-(\beta) \cong \mathcal{F}^\beta(-1)\).
+
+\textbf{Step 3: Identification of \(R^w p_* q^* \mathcal{S}_B^-(\beta) \cong \mathcal{F}^{\beta'}(+1)\).}
+If \(h = 1\) (so \(w = n - 1\), \(\beta = (n - 1)\), \(\beta' = \emptyset\)), Step 1 already shows \(R^w p_* q^* \mathcal{S}_B^-(\beta)\) is a \(G\)-equivariant line bundle of \(\mathcal{U}_n^*\)-weight \(((\tfrac{1}{2})^n)\), hence isomorphic to \(\mathcal{O}_{X_n}(+1) = \mathcal{F}^{\emptyset}(+1)\).
+
+Assume now \(h \ge 2\) (so \(w' := w + 1 \le n - 1\) and \(h' := h - 1 \ge 1\)). Let \(Z := \mathrm{OFl}(w, w + 1; V) = G / P_{w, w + 1}\) with projections \(\pi_w: Z \to Y_w\) and \(\pi_{w + 1}: Z \to Y_{w + 1}\), and let \(Z' := \mathrm{OFl}(w + 1, n; V) = G / P_{w + 1, n}\) with projections \(q': Z' \to Y_{w + 1}\) and \(p': Z' \to X_n\). The three-step orthogonal flag variety \(\mathrm{OFl}(w, w + 1, n; V) = G / P_{w, w + 1, n}\) parametrizing isotropic flags \(W \subset W' \subset \mathcal{U}_n \subset V\) of dimensions \((w, w + 1, n)\) is the Cartesian fiber product \(Z \times_{Y_{w + 1}} Z'\), with natural projections
+\[\begin{gathered}s: Z \times_{Y_{w + 1}} Z' \longrightarrow \mathrm{OFl}(w, n; V), \qquad r: Z \times_{Y_{w + 1}} Z' \longrightarrow Z' = \mathrm{OFl}(w + 1, n; V), \\ \mathrm{pr}_Z: Z \times_{Y_{w + 1}} Z' \longrightarrow Z.\end{gathered}\]
+Here \(s\) is the projective bundle \(\mathbb{P}(\mathcal{U}_n / W) \to \mathrm{OFl}(w, n; V)\) (so \(R^\bullet s_* \mathcal{O} \cong \mathcal{O}\)), \(\pi_{w + 1}\) is the \(\mathbb{P}^w\)-bundle \(\mathrm{Gr}(w, W') = \mathbb{P}(W'^*) \to Y_{w + 1}\), \(q \circ s = \pi_w \circ \mathrm{pr}_Z\), and \(p \circ s = p' \circ r\). Since \(q': Z' \to Y_{w + 1}\) is smooth (in particular flat), flat base change on the Cartesian square \(Z \times_{Y_{w + 1}} Z'\) gives a \(G\)-equivariant isomorphism
+\[R^\bullet r_*\bigl(s^* q^* \mathcal{S}_B^-(\beta)\bigr) \;\cong\; R^\bullet r_*\bigl(\mathrm{pr}_Z^* \pi_w^* \mathcal{S}_B^-(\beta)\bigr) \;\cong\; q'^* R^\bullet \pi_{w + 1 *}\bigl(\pi_w^* \mathcal{S}_B^-(\beta)\bigr),\]
+and hence
+\[R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \;\cong\; R^\bullet p_* R^\bullet s_* s^* q^* \mathcal{S}_B^-(\beta) \;\cong\; R^\bullet p'_*\bigl(q'^* R^\bullet \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta))\bigr),\]
+giving a \(G\)-equivariant Leray spectral sequence
+\[E_2^{i, j} = R^i p'_*\bigl(q'^* R^j \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta))\bigr) \;\Longrightarrow\; R^{i + j} p_* q^* \mathcal{S}_B^-(\beta).\]
+
+We first compute \(R^\bullet \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta))\) directly on the \(\mathbb{P}^w\)-fibration \(\pi_{w + 1}: Z = G / P_{w, w + 1} \to G / P_{w + 1} = Y_{w + 1}\). On \(Z\), the Levi subgroup \(L_{w, w + 1} \subset P_{w, w + 1}\) is a twofold cover of \(\mathrm{GL}(W) \times \mathrm{GL}(W'/W) \times \mathrm{SO}(W'^\perp / W')\) (so the residual factor genuinely is \(\mathrm{Spin}(2h - 1)\) of type \(B_{h - 1}\)). Restricting \(V_{L_w}^{((-1/2)^w;\, \beta + (1/2)^h)}\) to \(P_{w, w + 1}\) filters \(\pi_w^* \mathcal{S}_B^-(\beta)\) by irreducible \(L_{w, w + 1}\)-homogeneous bundles of weights \(((-\tfrac{1}{2})^w;\, k;\, \eta)\), where \(k \in \tfrac{1}{2} + \mathbb{Z}\) satisfies \(|k| \le w + \tfrac{1}{2}\) and \(\eta \in P^+(B_{h - 1})\) satisfies \(\eta_1 \le w + \tfrac{1}{2}\). For each graded piece, Borel--Weil--Bott on the fiber \(\mathrm{Gr}(w, W')\) of \(\pi_{w + 1}\) acts solely on the \(\mathrm{GL}(W')\)-coordinates (leaving the \(B_{h - 1}\)-factor \(\eta\) untouched) and adds \(\rho_{A_w} = (w, w - 1, \dots, 1; 0)\) to \(((-\tfrac{1}{2})^w; k)\), giving \((w - \tfrac{1}{2}, \dots, \tfrac{1}{2}; k)\):
+
+\begin{itemize}
+\tightlist
+\item
+  If \(k \le -\tfrac{1}{2}\): strictly decreasing (degree \(0\)), yielding an irreducible \(L_{w + 1}\)-homogeneous bundle on \(Y_{w + 1}\) of weight \(((-\tfrac{1}{2})^w, k;\, \eta)\).
+\item
+  If \(\tfrac{1}{2} \le k \le w - \tfrac{1}{2}\): collides with \(\{w - \tfrac{1}{2}, \dots, \tfrac{1}{2}\}\), vanishing identically.
+\item
+  If \(k = w + \tfrac{1}{2}\): exactly \(w\) inversions (degree \(w\)), yielding \(((\tfrac{1}{2})^{w + 1};\, \eta)\); moreover, because \(k = w + \tfrac{1}{2} = \beta_1 + \tfrac{1}{2}\) is the maximum first coordinate on the weight polytope of \(V_{B_h}^{[\beta + (1/2)^h]}\), the unique occurring \(B_{h - 1}\)-representation is the full irreducible factor \(\eta = \bar\beta + (\tfrac{1}{2})^{h - 1}\) with multiplicity \(1\).
+\end{itemize}
+
+Consider the doubled scalar cocharacter \(\chi: \mathbb{G}_m \to Z(L_{w + 1}) \subset \mathrm{Spin}(V)\) given in the standard basis by \((2^{w + 1};\, 0^{h - 1})\). Because its coordinate sum \(2(w + 1)\) is even for every \(w\), \(\chi\) lies in the \(\mathrm{Spin}(2n + 1)\) cocharacter lattice and lands in the center of \(L_{w + 1}\). In the \(G\)-equivariant filtration spectral sequence for \(R^\bullet \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta))\) on \(Y_{w + 1}\), every degree-\(0\) term has \(\chi\)-weight \(-w + 2k \le -(w + 1) < 0\), whereas the unique degree-\(w\) term has \(\chi\)-weight \(+(w + 1) > 0\). Because every differential is \(L_{w + 1}\)-equivariant (and in particular preserves \(\chi\)-weights), every differential between degree \(0\) and degree \(w\) vanishes identically (including when \(w = 1\)). Consequently, \(R^j \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta)) = 0\) for all \(j \notin \{0, w\}\),
+\[R^w \pi_{w + 1 *}\bigl(\pi_w^* \mathcal{S}_B^-(\beta)\bigr) \;\cong\; \mathcal{L}'(\bar\beta)\]
+as a \(G\)-equivariant vector bundle on \(Y_{w + 1}\), and \(R^0 \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta))\) admits a finite \(G\)-equivariant filtration on \(Y_{w + 1}\) by irreducible \(L_{w + 1}\)-bundles of weights \(((-\tfrac{1}{2})^w, k;\, \eta)\) with \(-(w + \tfrac{1}{2}) \le k \le -\tfrac{1}{2}\) and \(\eta \in P^+(B_{h - 1})\) satisfying \(\eta_1 \le w + \tfrac{1}{2}\). Pulling back along smooth \(q': Z' \to Y_{w + 1}\) yields \(R^w r_*(s^* q^* \mathcal{S}_B^-(\beta)) \cong q'^* \mathcal{L}'(\bar\beta)\), while refining each pulled-back \(B_{h - 1}\)-factor \(q'^* \mathcal{U}_{Y_{w + 1}}^{((-1/2)^w, k;\, \eta)}\) to \(\widetilde{\mathrm{GL}}_{h - 1}\)-constituents on \(Z'\) (using Lemma 2.4 for \(B_{h - 1}\)) shows that \(q'^* R^0 \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta))\) admits a finite \(G\)-equivariant filtration whose associated graded pieces have \(L_{w + 1, n}\)-weights \(((-\tfrac{1}{2})^w, k;\, g_2, \dots, g_h)\) with \(-(w + \tfrac{1}{2}) \le k \le -\tfrac{1}{2}\) and half-integers \(g_2 \ge \dots \ge g_h\) satisfying \(|g_j| \le w + \tfrac{1}{2}\).
+
+By Lemma 5.1 (applied to \(w' = w + 1\), \(h' = h - 1\), \(\gamma = \bar\beta \in Y_{h - 1, w} = Y_{h', w' - 1}\)), the row \(j = w\) of the Leray \(E_2\)-page satisfies
+\[E_2^{0, w} = R^0 p'_* q'^* \mathcal{L}'(\bar\beta) \;\cong\; \mathcal{F}^{\beta'}(+1), \qquad E_2^{i, w} = 0 \quad \text{for all } i > 0.\]
+
+Now examine the row \(j = 0\): we claim \(E_2^{i, 0} = R^i p'_* (q'^* R^0 \pi_{w + 1 *} \pi_w^* \mathcal{S}_B^-(\beta)) = 0\) for all \(i > w\). By the long exact sequence of cohomology for a finite filtration, it suffices to verify that every graded piece \(((-\tfrac{1}{2})^w, k;\, g_2, \dots, g_h)\) of \(q'^* R^0 \pi_{w + 1 *}(\pi_w^* \mathcal{S}_B^-(\beta))\) has \(R^i p'_* = 0\) for all \(i > w\). Adding \(\rho_{A_{n-1}} = (n - 1, \dots, h - 1; h - 2, \dots, 0)\) yields
+\[\Bigl(\underbrace{n - \tfrac{3}{2},\; \dots,\; h - \tfrac{1}{2}}_{w},\; k + h - 1;\; g_2 + h - 2,\; \dots,\; g_h\Bigr).\]
+Since \(g_r \le w + \tfrac{1}{2}\), every entry on the right satisfies \(g_r + (h - r) \le (w + \tfrac{1}{2}) + (h - 2) = n - \tfrac{3}{2}\). Thus no entry on the right can exceed \(n - \tfrac{3}{2}\), and any entry in \([h - \tfrac{1}{2}, n - \tfrac{3}{2}]\) collides with one of the first \(w\) entries and vanishes. Hence every surviving right-hand entry satisfies \(g_r + (h - r) \le h - \tfrac{3}{2}\) and can invert only against the single entry \(k + h - 1\). Since \(k \ge -(w + \tfrac{1}{2})\), we have \(k + h - 1 \ge h - w - \tfrac{3}{2}\). The strictly decreasing half-integers \(g_r + (h - r)\) lying in the interval \((h - w - \tfrac{3}{2}, h - \tfrac{3}{2}]\) number at most
+\[\bigl(h - \tfrac{3}{2}\bigr) - \bigl(h - w - \tfrac{3}{2}\bigr) = w.\]
+Hence every surviving term has inversion count \(i \le w\), proving \(E_2^{i, 0} = 0\) for all \(i > w\).
+
+In particular, \(E_2^{w + 1, 0} = 0\). Since \(E_2^{i, j} = 0\) for \(j \notin \{0, w\}\), the only possible differential leaving \(E_r^{0, w}\) is \(d_{w + 1}: E_{w + 1}^{0, w} \to E_{w + 1}^{w + 1, 0} = 0\), and no differential can enter \(E_r^{0, w}\) (as \(i \ge 0\)). Therefore \(E_\infty^{0, w} = E_2^{0, w} \cong \mathcal{F}^{\beta'}(+1)\) appears as a canonical \(G\)-equivariant quotient of the abutment \(R^w p_* q^* \mathcal{S}_B^-(\beta)\):
+\[R^w p_* q^* \mathcal{S}_B^-(\beta) \;\twoheadrightarrow\; \mathcal{F}^{\beta'}(+1).\]
+Because \(X_n = G / P_n\) is homogeneous, both sheaves are \(G\)-equivariant vector bundles, and by Step 1 they have the exact same rank. A surjection between vector bundles of equal rank is an isomorphism, establishing (3) and completing the proof.
+\end{proof}
+
+\section{Proof of Theorem 1.1 and Corollary 1.2}
+
+We now combine Propositions 3.1, 4.1, 4.2, and 5.2 to project \(R^\bullet p_* q^* \mathcal{S}_B^-(\beta)\) into \(\mathcal{T}^*(2h - 1)\).
+
+\begin{stmt}{Proposition 6.1}
+\emph{For every \(1 \le w \le n - 1\) (\(h = n - w\)) and every \(\beta \in Y_{h, w}\) with \(\beta_1 = w\), we have}
+\[R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \;\in\; \mathcal{T}^*(2h - 1).\]
+\end{stmt}
+
+\begin{proof}
+By Proposition 3.1, \(D^b(Y_w) = \langle \mathcal{A}_*^\perp, \mathcal{A}_* \rangle\) is a semiorthogonal decomposition. Let
+\[X \longrightarrow \mathcal{S}_B^-(\beta) \longrightarrow Y \xrightarrow{\;+1\;}\]
+be the associated decomposition triangle with \(X \in \mathcal{A}_*\) and \(Y \in \mathcal{A}_*^\perp\). Apply the exact functor \(S_{B_n} \otimes R^\bullet p_* q^*(-): D^b(Y_w) \to D^b(X_n)\) (where \(S_{B_n}\) is treated as a \(2^n\)-dimensional vector space) to obtain the distinguished triangle
+\[S_{B_n} \otimes R^\bullet p_* q^* X \longrightarrow S_{B_n} \otimes R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \longrightarrow S_{B_n} \otimes R^\bullet p_* q^* Y \xrightarrow{\;+1\;}.\]
+
+We verify that the first two terms belong to \(\mathcal{D}_h(-1) = \langle \Sigma^\nu \mathcal{U}_n^*(-1) \mid \nu \in Y_{n, h} \rangle\):
+
+\begin{itemize}
+\tightlist
+\item
+  By Proposition 4.2(3), \(S_{B_n} \otimes R^\bullet p_* q^* X \in \mathcal{D}_h(-1)\).
+\item
+  By Proposition 5.2, \(R^\bullet p_* q^* \mathcal{S}_B^-(\beta)\) is an extension of \(\mathcal{F}^{\beta'}(+1)[-w]\) and \(\mathcal{F}^\beta(-1)\). By Lemma 2.3:
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    \(\mathcal{F}^\beta(-1) \in \langle \Sigma^\lambda \mathcal{U}_n(-1) \mid \lambda \in Y_{h, w} \rangle = \langle \Sigma^\mu \mathcal{U}_n^*(-1) \mid \mu \in Y_{w, h} \rangle \subseteq \mathcal{D}_h(-1)\);
+  \item
+    \(\mathcal{F}^{\beta'}(+1) \in \langle \Sigma^\lambda \mathcal{U}_n(+1) \mid \lambda \in Y_{h - 1, w + 1} \rangle = \langle \Sigma^\mu \mathcal{U}_n^*(+1) \mid \mu \in Y_{w + 1, h - 1} \rangle\). Since \(\mathcal{O}_{X_n}(2) \cong \det(\mathcal{U}_n^*)\), we have \(\Sigma^\mu \mathcal{U}_n^*(+1) \cong \Sigma^{\mu + (1^n)} \mathcal{U}_n^*(-1)\), and \(\mu_1 \le h - 1\) implies \(\mu_1 + 1 \le h\), so \(\mu + (1^n) \in Y_{n, h}\). Thus \(\mathcal{F}^{\beta'}(+1) \in \mathcal{D}_h(-1)\).
+    Hence \(R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \in \mathcal{D}_h(-1)\), and taking \(2^n\) copies gives \(S_{B_n} \otimes R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \in \mathcal{D}_h(-1)\).
+  \end{enumerate}
+\end{itemize}
+
+From the distinguished triangle it follows that \(S_{B_n} \otimes R^\bullet p_* q^* Y \in \mathcal{D}_h(-1)\). On the other hand, since \(Y \in \mathcal{A}_*^\perp\), Proposition 4.1 gives \(R^\bullet p_* q^* Y \in \mathcal{D}_h(-1)^\perp\), and hence \(S_{B_n} \otimes R^\bullet p_* q^* Y \in \mathcal{D}_h(-1)^\perp\). Therefore
+\[S_{B_n} \otimes R^\bullet p_* q^* Y \;\in\; \mathcal{D}_h(-1) \cap \mathcal{D}_h(-1)^\perp \;=\; \{0\}.\]
+Since \(S_{B_n} \otimes R^\bullet p_* q^* Y \cong (R^\bullet p_* q^* Y)^{\oplus 2^n}\) in \(D^b(X_n)\), we conclude that \(R^\bullet p_* q^* Y = 0\). Hence the morphism \(R^\bullet p_* q^* X \to R^\bullet p_* q^* \mathcal{S}_B^-(\beta)\) is an isomorphism, and Proposition 4.2(3) gives
+\[R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \;\cong\; R^\bullet p_* q^* X \;\in\; \mathcal{T}^*(2h - 1). \qedhere\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.1]
+Since \(\mathcal{T} = \langle \mathcal{A}_0, \mathcal{A}_1, \dots, \mathcal{A}_{2n - 1} \rangle\) is generated by an exceptional collection \cite[{Theorem 9.3}]{KP16}, it is an admissible --- hence thick (idempotent-complete) --- triangulated subcategory of \(D^b(X_n)\) \cite{BK89}. Because \(\mathcal{O}_{X_n}(1)\) is very ample on \(X_n\) and \(\mathcal{O}_{X_n} \in \mathcal{A}_0 \subset \mathcal{T}\), if we show \(\mathcal{T}(1) \subseteq \mathcal{T}\), then \(\mathcal{O}_{X_n}(i) \in \mathcal{T}\) for all \(i \ge 0\), so \(\mathcal{T}\) contains the classical generator \(\bigoplus_{i = 0}^{\dim X_n} \mathcal{O}_{X_n}(i)\) of \(D^b(X_n) = \operatorname{Perf}(X_n)\) \cite[{Theorem 4}]{Orl09}, whence \(\mathcal{T} = D^b(X_n)\).
+
+To prove \(\mathcal{T}(1) \subseteq \mathcal{T}\), examine the generators \(\mathcal{E}^\lambda(i + 1)\) of \(\mathcal{T}(1)\) for \(\mathcal{E}^\lambda(i) \in \mathcal{T}\):
+
+\begin{itemize}
+\tightlist
+\item
+  If \(i = 2t\) (\(0 \le t \le n - 1\)) and \(\lambda \in Y_{t, n - 1 - t}\), then \(\mathcal{E}^\lambda(2t + 1) \in \mathcal{A}_{2t + 1} \subset \mathcal{T}\) immediately.
+\item
+  If \(i = 2t + 1\) (\(0 \le t \le n - 1\)) and \(\lambda \in Y_{t, n - 1 - t}\), then \(i + 1 = 2(t + 1)\):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    If \(t \le n - 2\) and \(w(\lambda) \le n - 2 - t = n - 1 - (t + 1)\), then \(\lambda \in Y_{t + 1, n - 1 - (t + 1)}\), so \(\mathcal{E}^\lambda(2(t + 1)) \in \mathcal{A}_{2(t + 1)} \subset \mathcal{T}\).
+  \item
+    If \(t \le n - 2\) and \(w(\lambda) = n - 1 - t\) (necessarily \(w(\lambda) \ge 1\), so \(\lambda \neq \emptyset\)), then \(i + 1 = 2(t + 1) = 2(n - w(\lambda))\) and \(h(\lambda) + w(\lambda) \le t + (n - 1 - t) = n - 1\).
+  \item
+    If \(t = n - 1\), then \(Y_{n - 1, 0} = \{\emptyset\}\), giving \(\mathcal{E}^\emptyset(2n) = \mathcal{O}_{X_n}(2n)\).
+  \end{itemize}
+\end{itemize}
+
+Thus \(\mathcal{T}(1) \subseteq \mathcal{T}\) reduces to proving:
+\textbf{(A)} \(\mathcal{E}^\beta(2(n - w(\beta))) \in \mathcal{T}\) for every nonzero Young diagram \(\beta\) with \(h(\beta) + w(\beta) \le n\); and
+\textbf{(B)} \(\mathcal{O}_{X_n}(2n) \in \mathcal{T}\).
+
+\emph{Proof of (A).} For any nonzero diagram \(\beta\) with \(h(\beta) + w(\beta) \le n\), let \(t(\beta) := \#\{ i \ge 1 \mid \beta_i = w(\beta) \} \ge 1\) denote the number of top rows of maximal width \(w(\beta)\). We prove \(\mathcal{E}^\beta(2(n - w(\beta))) \in \mathcal{T}\) by induction on \(t(\beta) \ge 1\).
+
+Set \(w := w(\beta)\) and \(h := n - w\). Since \(\beta\) is nonzero and \(h(\beta) \ge 1\), the condition \(h(\beta) + w \le n\) guarantees \(1 \le w \le n - 1\), \(1 \le h \le n - 1\), and \(\beta \in Y_{h, w}\) with \(\beta_1 = w\). Dualizing the distinguished triangle of Proposition 5.2 and twisting by \(\mathcal{O}_{X_n}(2h - 1)\) gives a distinguished triangle in \(D^b(X_n)\):
+\[\mathcal{E}^{\beta'}(2h - 2)[w] \longrightarrow \bigl(R^\bullet p_* q^* \mathcal{S}_B^-(\beta)\bigr)^*(2h - 1) \longrightarrow \mathcal{E}^\beta(2h) \xrightarrow{\;+1\;}.\]
+By Proposition 6.1, \(R^\bullet p_* q^* \mathcal{S}_B^-(\beta) \in \mathcal{T}^*(2h - 1)\), so its dual twisted by \(\mathcal{O}_{X_n}(2h - 1)\) lies in \(\mathcal{T}\). We now verify that \(\mathcal{E}^{\beta'}(2h - 2) \in \mathcal{T}\) in both the base case and the inductive step:
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Base case \(t(\beta) = 1\):} If \(h = 1\), then \(\beta' = \emptyset\) and \(\mathcal{E}^{\beta'}(2h - 2) = \mathcal{O}_{X_n} \in \mathcal{A}_0 \subset \mathcal{T}\). If \(h \ge 2\), then \(t(\beta) = 1\) implies \(\beta_2 \le w - 1\), so \(\beta' = (\beta_2 + 1, \dots, \beta_h + 1)\) satisfies \(h(\beta') \le h - 1\) and \(w(\beta') = \beta_2 + 1 \le w = n - 1 - (h - 1)\). Hence \(\beta' \in Y_{h - 1, n - 1 - (h - 1)}\), so \(\mathcal{E}^{\beta'}(2(h - 1)) \in \mathcal{A}_{2(h - 1)} \subset \mathcal{T}\).
+\item
+  \emph{Inductive step \(t(\beta) \ge 2\):} Since \(\beta\) has at least two rows of width \(w\), we have \(h \ge h(\beta) \ge 2\) and \(\beta_2 = w\). Therefore \(\beta' = (\beta_2 + 1, \dots, \beta_h + 1)\) is nonzero with \(w(\beta') = w + 1\), \(h(\beta') \le h - 1\) (hence \(h(\beta') + w(\beta') \le (h - 1) + (w + 1) = n\)), and \(t(\beta') = t(\beta) - 1 < t(\beta)\). By the induction hypothesis, \(\mathcal{E}^{\beta'}(2(n - w(\beta'))) = \mathcal{E}^{\beta'}(2h - 2) \in \mathcal{T}\).
+\end{itemize}
+
+In both cases, both \(\mathcal{E}^{\beta'}(2h - 2)[w]\) and \((R^\bullet p_* q^* \mathcal{S}_B^-(\beta))^*(2h - 1)\) belong to \(\mathcal{T}\), so the distinguished triangle yields \(\mathcal{E}^\beta(2h) = \mathcal{E}^\beta(2(n - w(\beta))) \in \mathcal{T}\). This proves (A).
+
+\emph{Proof of (B).} For every \(1 \le k \le n - 1\), the single-column diagram \(\beta = (1^k)\) is nonzero with \(w(\beta) = 1\) and \(h(\beta) + w(\beta) = k + 1 \le n\); hence (A) gives \(\mathcal{E}^{(1^k)}(2n - 2) \in \mathcal{T}\). Moreover, for \(k = 0\), \(\mathcal{E}^{\emptyset}(2n - 2) = \mathcal{O}_{X_n}(2n - 2) \in \mathcal{A}_{2n - 2} \subset \mathcal{T}\). Because the set \(\{ (1^k) \mid 0 \le k \le n - 1 \} = Y_{n - 1, 1}\) is closed under taking Young subdiagrams inside the exceptional block \(B_{2(n - 1)} - 2(n - 1)\xi = Y_{n - 1, 1}\), Lemma 2.1(2) gives \(\langle \mathcal{E}^{(1^k)} \mid 0 \le k \le n - 1 \rangle = \langle \Lambda^k \mathcal{U}_n^* \mid 0 \le k \le n - 1 \rangle\), so
+\[\Lambda^k \mathcal{U}_n^*(2n - 2) \;\in\; \mathcal{T} \qquad \text{for all } 0 \le k \le n - 1.\]
+Now restrict the ambient spinor representation \(S_{B_n}\) to \(P_n \subset G\), giving a \(P_n\)-equivariant filtration of \(S_{B_n} \otimes \mathcal{O}_{X_n}\) on \(X_n\) with associated graded pieces \(\Lambda^k \mathcal{U}_n^*(-1)\) (\(0 \le k \le n\)). Twisting by \(\mathcal{O}_{X_n}(2n - 1)\) yields a finite filtration of \(S_{B_n} \otimes \mathcal{O}_{X_n}(2n - 1) \in \mathcal{A}_{2n - 1} \subset \mathcal{T}\) with graded pieces \(\Lambda^k \mathcal{U}_n^*(2n - 2)\) (\(0 \le k \le n\)). Since the pieces for \(0 \le k \le n - 1\) all lie in \(\mathcal{T}\), the remaining piece
+\[\Lambda^n \mathcal{U}_n^*(2n - 2) \;=\; \det(\mathcal{U}_n^*)(2n - 2) \;\cong\; \mathcal{O}_{X_n}(2n)\]
+also belongs to \(\mathcal{T}\). This proves (B) and completes the proof of Theorem 1.1.
+\end{proof}
+
+\begin{proof}[Proof of Corollary 1.2]
+Over \(\mathbb{C}\), the spinor variety \(X_{n, \mathbb{C}} = \mathrm{OGr}(n, 2n + 1)_{\mathbb{C}} \cong \mathrm{OGr}^+(n + 1, 2n + 2)_{\mathbb{C}}\) is a minuscule rational homogeneous space for \(\mathrm{Spin}(2n + 2)_{\mathbb{C}}\) (associated to the half-spin fundamental weight \(\omega_{n+1}\)). By \cite[{Corollary 1.2}]{CMP10}, the specialized quantum cohomology algebra \(QH^*(X_{n, \mathbb{C}})_{q = 1}\) is semisimple, hence the quantum cohomology of \(X_{n, \mathbb{C}}\) is generically semisimple. By Theorem 1.1 (applied with \(\mathbf{k} = \mathbb{C}\)) and \cite[{Proposition 9.7}]{KP16}, \(D^b(X_{n, \mathbb{C}})\) admits a full exceptional collection of length \(2^n = \operatorname{rk} K_0(X_{n, \mathbb{C}}) = \dim H^*(X_{n, \mathbb{C}}, \mathbb{C})\), verifying \cite[{Conjecture 4.2.2(1)}]{Dub98} for every \(n \ge 2\).
+\end{proof}
+
+\section{\texorpdfstring{Explicit Illustration on \(X_4\), \(X_5\), and \(X_6\)}{Explicit Illustration on X\_4, X\_5, and X\_6}}
+
+To illustrate how the induction of Theorem 1.1 and the spinor-plus-integral subcategory \(\mathcal{A}_*\) operate in practice, we trace \(n = 4, 5, 6\), including the first case \(X_5\) where fullness of the Kuznetsov--Polishchuk collection was open and the first case \(X_6 = \mathrm{OGr}(6, 13) \cong \mathrm{OGr}^+(7, 14)\) (\(\dim X_6 = 21\), \(\operatorname{rk} K_0(X_6) = 64\)) where, to our knowledge, the existence of any full exceptional collection was open.
+
+\subsection{\texorpdfstring{The Spinor Tenfold \(X_4 = \mathrm{OGr}(4, 9)\) and Spinor \(15\)-fold \(X_5 = \mathrm{OGr}(5, 11)\)}{The Spinor Tenfold X\_4 = \textbackslash mathrm\{OGr\}(4, 9) and Spinor 15-fold X\_5 = \textbackslash mathrm\{OGr\}(5, 11)}}
+
+On \(X_4 = \mathrm{OGr}(4, 9)\) (\(\operatorname{rk} K_0 = 16\)), the diagrams with \(h(\beta) + w(\beta) \le 4\) and \(t(\beta) \ge 2\) are the column diagrams \((1, 1)\) (\(t = 2\)) and \((1, 1, 1)\) (\(t = 3\)), together with the unique multi-column diagram \(\beta = (2, 2)\) (\(w = 2, h = 2, t(\beta) = 2\)), for which \(\beta' = (3)\) (\(w' = 3, h' = 1, t(\beta') = 1\)) and \(\beta'' = \emptyset\). On \(Y_2 = \mathrm{OGr}(2, 9)\), the admissible subcategory \(\mathcal{A}_*\) has length \(\binom{3}{2} + \binom{3}{2} = 3 + 3 = 6\):
+\[\mathcal{A}_{\mathrm{spin}}^{(1)} = \big\langle \mathcal{S}_B^-(0),\; W^* \otimes \mathcal{S}_B^-(0),\; S^2 W^* \otimes \mathcal{S}_B^-(0) \big\rangle, \qquad \mathcal{A}_{\mathrm{int}}^{(1)} = \big\langle \mathcal{O},\; W^*,\; \Lambda^2 W^* \big\rangle.\]
+Propositions 5.2 and 6.1 yield \(\mathcal{E}^{(3)}(2) \in \mathcal{T}\) (using \(Y_3 = \mathrm{OGr}(3, 9)\) and \(\beta' = (3) \to \emptyset\), with \(\mathcal{O}_{X_4} \in \mathcal{A}_0\)), and then the exact triangle
+\[\mathcal{E}^{(3)}(2)[2] \longrightarrow \bigl(R^\bullet p_* q^* \mathcal{S}_B^-(2, 2)\bigr)^*(3) \longrightarrow \mathcal{E}^{(2, 2)}(4) \xrightarrow{\;+1\;}\]
+with middle term in \(\langle \mathcal{A}_3, \mathcal{A}_4 \rangle \subset \mathcal{T}\) yields \(\mathcal{E}^{(2, 2)}(4) \in \mathcal{T}\). Writing \(a, b, c, d\) for the elementary symmetric characters of \(\mathcal{U}_4^*\) in the representation ring of \(L_4\) (so \([\mathcal{O}_{X_4}(2)] = d\)), \cite[{equation (13)}]{KP16} gives \([\mathcal{E}^{(1)}] = 1 + a\), \([\mathcal{E}^{(1,1)}] = 1 + a + b\), \([\mathcal{E}^{(2)}] = 1 + a + a^2 - b\), \([\mathcal{E}^{(3)}] = 1 + a + a^2 - b + a^3 - 2ab + c\), and \([\mathcal{E}^{(2,2)}] = 1 + a + a^2 + ab - c + b^2 - ac\). Substituting \([S_{B_4} \otimes \mathcal{O}_{X_4}(-1)] = (1 + a + b + c + d)/d\) and \([V] = (c/d) + 1 + a\) into \(R_k := \bigoplus_{r = 0}^k \Lambda^r V\) directly verifies the exact \(G\)-equivariant \(K_0\)-relation
+\[[\mathcal{E}^{(2, 2)}(4)] + [\mathcal{E}^{(3)}(2)] \;=\; [S_{B_4} \otimes \mathcal{E}^{(2)}(3)] - [R_3 \otimes \mathcal{E}^{(1)}(4)] + [R_2 \otimes \mathcal{E}^{(1, 1)}(4)]\]
+(evaluating at the identity gives the rank check \(61 + 35 = 96 = 16 \cdot 15 - 130 \cdot 5 + 46 \cdot 11\)).
+
+Similarly, on \(X_5 = \mathrm{OGr}(5, 11)\) (\(\operatorname{rk} K_0 = 32\)), the deepest induction chain has length \(t = 4\) for \(\beta = (1^4) \to (2^3) \to (3^2) \to (4) \to \emptyset\), while the deepest multi-column chain is \(\beta = (2, 2, 2)\) (\(w = 2, h = 3, t = 3\)):
+\[(2, 2, 2) \;\xrightarrow{\;t=3 \to 2\;}\; (3, 3) \;\xrightarrow{\;t=2 \to 1\;}\; (4) \;\xrightarrow{\;\text{empty}\;}\; \emptyset,\]
+corresponding to twists \(\mathcal{E}^{(2, 2, 2)}(6) \leftarrow \mathcal{E}^{(3, 3)}(4) \leftarrow \mathcal{E}^{(4)}(2) \leftarrow \mathcal{O}_{X_5}(0)\), using \(\mathcal{A}_*\) on \(Y_2, Y_3, Y_4\) of lengths \(\binom{5}{2} = 10\), \(\binom{5}{3} = 10\), and \(\binom{5}{4} = 5\).
+
+\subsection{\texorpdfstring{The Spinor \(21\)-fold \(X_6 = \mathrm{OGr}(6, 13) \cong \mathrm{OGr}^+(7, 14)\)}{The Spinor 21-fold X\_6 = \textbackslash mathrm\{OGr\}(6, 13) \textbackslash cong \textbackslash mathrm\{OGr\}\^{}+(7, 14)}}
+
+On \(X_6 = \mathrm{OGr}(6, 13)\) (\(\dim X_6 = 21\), \(\operatorname{rk} K_0(X_6) = 64\)), the Kuznetsov--Polishchuk collection \(\mathcal{T} = \langle \mathcal{A}_0, \dots, \mathcal{A}_{11} \rangle\) has block sizes \(1, 1, 5, 5, 10, 10, 10, 10, 5, 5, 1, 1\) (total \(64\)). The five incidence correspondences \(Y_w = \mathrm{OGr}(w, 13)\) (\(1 \le w \le 5\), \(h = 6 - w\)) carry spinor-plus-integral admissible subcategories \(\mathcal{A}_* = \langle \mathcal{A}_{\mathrm{spin}}^{(w - 1)}, \mathcal{A}_{\mathrm{int}}^{(h - 1)} \rangle\) of lengths:
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1304}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\(w\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(h = 6 - w\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\operatorname{len}(\mathcal{A}_{\mathrm{spin}}^{(w - 1)}) = \binom{5}{h}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\operatorname{len}(\mathcal{A}_{\mathrm{int}}^{(h - 1)}) = \binom{5}{w}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\operatorname{len}(\mathcal{A}_*) = \binom{6}{w}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Target blocks in \(\mathcal{T}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(1\) & \(5\) & \(1\) & \(5\) & \(6\) & \(\mathcal{A}_9, \mathcal{A}_{10}\) \\
+\(2\) & \(4\) & \(5\) & \(10\) & \(15\) & \(\mathcal{A}_7, \mathcal{A}_8\) \\
+\(3\) & \(3\) & \(10\) & \(10\) & \(20\) & \(\mathcal{A}_5, \mathcal{A}_6\) \\
+\(4\) & \(2\) & \(10\) & \(5\) & \(15\) & \(\mathcal{A}_3, \mathcal{A}_4\) \\
+\(5\) & \(1\) & \(5\) & \(1\) & \(6\) & \(\mathcal{A}_1, \mathcal{A}_2\) \\
+\end{longtable}
+
+The deepest induction chain on \(X_6\) has length \(t(\beta) = 5\): for \(\beta = (1^5)\) (\(w = 1, h = 5\)), the sequence \((1^5) \to (2^4) \to (3^3) \to (4^2) \to (5) \to \emptyset\) establishes \(\mathcal{E}^{(1^5)}(10) \in \mathcal{T}\) from \(\mathcal{E}^{(2^4)}(8) \leftarrow \mathcal{E}^{(3^3)}(6) \leftarrow \mathcal{E}^{(4^2)}(4) \leftarrow \mathcal{E}^{(5)}(2) \leftarrow \mathcal{O}_{X_6}(0)\). Together with \(\mathcal{E}^{(1^k)}(10) \in \mathcal{T}\) for \(k = 0, 1, 2, 3, 4\), this yields \(\Lambda^k \mathcal{U}_6^*(10) \in \mathcal{T}\) for \(0 \le k \le 5\), and the \(P_6\)-filtration of \(S_{B_6} \otimes \mathcal{O}_{X_6}(11) \in \mathcal{A}_{11} \subset \mathcal{T}\) yields \(\Lambda^6 \mathcal{U}_6^*(10) \cong \mathcal{O}_{X_6}(12) \in \mathcal{T}\), completing \(\mathcal{T}(1) \subseteq \mathcal{T}\) and hence \(D^b(X_6) = \mathcal{T}\).
+
+\begin{stmt}[Structure of the \(\mathcal{A}_{\mathrm{int}}^{(h - 1)}\)-projection]{Proposition 7.1}
+\emph{For every \(1 \le w \le n - 1\) (\(h = n - w\)), every \(\beta = (w, \beta_2, \dots, \beta_h) \in Y_{h, w}\) with \(\beta_1 = w\), and every \(\mu \in Y_{w, h - 1}\),}
+\[\operatorname{Hom}^\bullet_{Y_w}\bigl(\Sigma^\mu W^*,\; \mathcal{S}_B^-(\beta)\bigr) \;\cong\; \begin{cases} S_{B_n}[-|\beta|] & \text{if } \mu = \bar\beta^T, \\ 0 & \text{otherwise.} \end{cases}\]
+\end{stmt}
+
+\begin{proof}
+We compute \(H^\bullet(Y_w, \mathcal{U}_{Y_w}^{(-\mu_w - 1/2,\, \dots,\, -\mu_1 - 1/2;\; w + 1/2,\, \beta_2 + 1/2,\, \dots,\, \beta_h + 1/2)})\) by Borel--Weil--Bott on \(Y_w\). Adding \(\rho_{B_n} = (n - \tfrac{1}{2}, \dots, h + \tfrac{1}{2};\; h - \tfrac{1}{2}, \dots, \tfrac{1}{2})\) yields the integer vector
+\[v = \bigl(\underbrace{n - 1 - \mu_w,\; \dots,\; h - \mu_1}_{w};\; n,\; \underbrace{\beta_2 + h - 1,\; \dots,\; \beta_h + 1}_{h - 1}\bigr).\]
+Because \(\mu \in Y_{w, h - 1}\) satisfies \(0 \le \mu_w \le \dots \le \mu_1 \le h - 1\), the first \(w\) entries are strictly decreasing integers in \(\{1, 2, \dots, n - 1\}\). Because \(\bar\beta = (\beta_2, \dots, \beta_h) \in Y_{h - 1, w}\), the \((w + 1)\)-st entry is \(w + h = n\), and the last \(h - 1\) entries are strictly decreasing integers in \(\{1, 2, \dots, n - 1\}\). Since \(w + (h - 1) = n - 1\), all \(n\) coordinates of \(v\) are pairwise distinct positive integers if and only if the first \(w\) entries and the last \(h - 1\) entries partition \(\{1, 2, \dots, n - 1\}\). By the standard Maya-diagram bijection for partitions in the \((h - 1) \times w\) rectangle, this holds if and only if \(\mu = \bar\beta^T\). In that case, the sorted vector is \((n, n - 1, \dots, 1)\), giving highest weight \((n, \dots, 1) - \rho_{B_n} = (\tfrac{1}{2}, \dots, \tfrac{1}{2})\) (i.e.~\(S_{B_n}\)), and the inversion count is \(w\) (from moving \(n\) past the first \(w\) entries) plus \(|\bar\beta|\) (the number of inversions between the two complementary subsets of \(\{1, \dots, n - 1\}\)), for a total cohomological degree of \(w + |\bar\beta| = |\beta|\).
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{CMP10}
+
+\bibitem[BFS25]{BFS25} V. Benedetti, D. Faenzi, and M. Smirnov, \emph{Derived category of the spinor 15-fold}, J. Algebra \textbf{677} (2025), 460--496.
+
+\bibitem[BK89]{BK89} A. I. Bondal and M. M. Kapranov, \emph{Representable functors, Serre functors, and reconstructions}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{53} (1989), no. 6, 1183--1205; English transl. in Math. USSR-Izv. \textbf{35} (1990), no. 3, 519--541.
+
+\bibitem[CMP10]{CMP10} P.-E. Chaput, L. Manivel, and N. Perrin, \emph{Quantum cohomology of minuscule homogeneous spaces III: Semi-simplicity and consequences}, Canad. J. Math. \textbf{62} (2010), no. 6, 1246--1263.
+
+\bibitem[Dub98]{Dub98} B. Dubrovin, \emph{Geometry and analytic theory of Frobenius manifolds}, Doc. Math., Extra Vol. ICM 1998, Vol. II, 315--326.
+
+\bibitem[Fon22]{Fon22} A. Fonarev, \emph{Full exceptional collections on Lagrangian Grassmannians}, Int. Math. Res. Not. IMRN \textbf{2022}, no. 2, 1081--1122.
+
+\bibitem[GN25]{GN25} L. Guseva and A. Novikov, \emph{Full exceptional collections on the isotropic Grassmannians}, arXiv:2505.13005 (2025).
+
+\bibitem[Kap88]{Kap88} M. M. Kapranov, \emph{On the derived categories of coherent sheaves on some homogeneous spaces}, Invent. Math. \textbf{92} (1988), no. 3, 479--508.
+
+\bibitem[Kuz06]{Kuz06} A. Kuznetsov, \emph{Hyperplane sections and derived categories}, Izv. Math. \textbf{70} (2006), no. 3, 447--547.
+
+\bibitem[KP16]{KP16} A. Kuznetsov and A. Polishchuk, \emph{Exceptional collections on isotropic Grassmannians}, J. Eur. Math. Soc. (JEMS) \textbf{18} (2016), no. 3, 507--574.
+
+\bibitem[MR24]{MR24} R. Moschetti and M. Rampazzo, \emph{Fullness of the Kuznetsov--Polishchuk exceptional collection for the spinor tenfold}, Algebr. Represent. Theory \textbf{27} (2024), no. 2, 1063--1081.
+
+\bibitem[Orl09]{Orl09} D. Orlov, \emph{Remarks on generators and dimensions of triangulated categories}, Mosc. Math. J. \textbf{9} (2009), no. 1, 153--159.
+
+\bibitem[Wey03]{Wey03} J. Weyman, \emph{Cohomology of Vector Bundles and Syzygies}, Cambridge Tracts in Mathematics \textbf{149}, Cambridge University Press, Cambridge, 2003.
+
+\end{thebibliography}
+
+\end{document}
