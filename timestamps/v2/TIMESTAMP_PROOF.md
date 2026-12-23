@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 11:40:16 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `53a82b5b4058927a1c50eacb9066eaa4f5df143968cf6948986766c0e21ef990`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 11:40:15 UTC** (signed by DigiCert, serial `0x60E70AB69DFBD04EB81723B25B14BA1E`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 11:40 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981310 at 2026-12-23 13:40:58 UTC** (block hash `00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `53a82b5b4058927a1c50eacb9066eaa4f5df143968cf6948986766c0e21ef990`) at **`2026-12-23 11:40:15 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `full_exceptional_collections_spinor_varieties_v2_frozen.pdf.tsr` certifies `full_exceptional_collections_spinor_varieties_v2_frozen.pdf` (SHA-256 `9034b4597194916a5739fdda2c2d368478bbdb3aac335a360527e0efba951323`) at **`2026-12-23 11:40:15 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `53a82b5b4058927a1c50eacb9066eaa4f5df143968cf6948986766c0e21ef990`) — **Pending Bitcoin confirmation — submitted 2026-12-23 11:40 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `full_exceptional_collections_spinor_varieties_v2_frozen.pdf.ots` certifies `full_exceptional_collections_spinor_varieties_v2_frozen.pdf` (SHA-256 `9034b4597194916a5739fdda2c2d368478bbdb3aac335a360527e0efba951323`) — **Pending Bitcoin confirmation — submitted 2026-12-23 11:40 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `53a82b5b4058927a1c50eacb9066eaa4f5df143968cf6948986766c0e21ef990`) — **Confirmed in Bitcoin block #981310 at `2026-12-23 13:40:58 UTC`** (block `00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639`).
+- **OpenTimestamps (`.ots`):** `full_exceptional_collections_spinor_varieties_v2_frozen.pdf.ots` certifies `full_exceptional_collections_spinor_varieties_v2_frozen.pdf` (SHA-256 `9034b4597194916a5739fdda2c2d368478bbdb3aac335a360527e0efba951323`) — **Confirmed in Bitcoin block #981310 at `2026-12-23 13:40:58 UTC`** (block `00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25563628
