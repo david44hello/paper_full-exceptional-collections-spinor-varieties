@@ -1,9 +1,11 @@
 # Kuznetsov–Polishchuk Conjecture Solved for Every Spinor Variety
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
-
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Kuznetsov–Polishchuk Conjecture Solved for Every Spinor Variety*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/MEXXK.XFKDA  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25563628  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25345200  
+**Hexagon:** https://hexagonmath.org/2612.03672  
 
 ## Summary
 
@@ -11,17 +13,14 @@ For every spinor variety `X_n = OGr(n, 2n + 1) ≅ OGr^+(n + 1, 2n + 2)` (`n >= 
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/full_exceptional_collections_spinor_varieties_v1.pdf` | Frozen `v1` manuscript PDF (22 pages) |
-| `paper/full_exceptional_collections_spinor_varieties.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`SpinorFull`, `22` unconditional `PROVED` + `5` conditional `PROVED GIVEN` = `27` mapped declarations across `14` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/full_exceptional_collections_spinor_varieties_v2.pdf` — Frozen `v2` manuscript PDF (22 pages).
+- `paper/full_exceptional_collections_spinor_varieties_v2.tex` — Standalone public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1`](https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v1/lean), Apache License 2.0).
+- Earlier release: tag [`v1`](https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v1).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`22` unconditional `PROVED` + `5` conditional `PROVED GIVEN` = `27` mapped declarations, `0` custom axioms; Theorem 1.1 and Corollary 1.2 kept in paper):** Selected algebraic, weight, and triangulated steps of the proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including the counts of Sections 1.1 and 3, selected Borel–Weil–Bott weight calculations of Propositions 3.1, 4.1, 4.2, 5.2, and 7.1 and Lemma 5.1, the Young-diagram induction of Proposition 3.2, the pretriangulated filtration step, the chains of Section 7, and the conditional deductions of `T(1) ⊆ T` in Theorem 1.1 and Proposition 6.1 taking the paper's derived-category statements as hypotheses. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 19 of 27 checked statements are proved unconditionally (Young-diagram and collection-length counts in Sections 1.1 and 3.1, Pieri bounds in Proposition 3.2, the pretriangulated filtration step of Proposition 3.2 and Theorem 1.1 part B, Borel–Weil–Bott weight calculations in Propositions 3.1, 4.1, 4.2, 5.2, and 7.1 and Lemma 5.1 condition 2, the invariant-weight criterion, and the diagram chains of Section 7), and 8 (the Young-diagram induction step of Proposition 3.2, the weight steps of Lemma 5.1 condition 1 and Proposition 5.2 Step 1 Case A, the triangulated argument of Proposition 6.1, and the four induction and twist-closure deductions of Theorem 1.1) are proved from unformalized premises established in the paper's own text: base membership and the filtration step for Proposition 3.2, the Levi branching bounds of Lemma 2.4 for Lemma 5.1 and Proposition 5.2, and the derived-category statements of Propositions 4.1, 4.2 part 3, 5.2, and 6.1 together with Lemmas 2.1 and 2.3 for Proposition 6.1 and Theorem 1.1, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem 1.1, Corollary 1.2, Lemmas 2.1–2.4 and 5.1, Propositions 3.1, 3.2, 4.1, 4.2, 5.2, 6.1, and 7.1, the K-theory rank check of Section 7.1, Orlov's generation criterion, and the derived-category, equivariant-bundle, and Borel–Weil–Bott geometric arguments are not formalized as stated.
 
 ## How to Verify
 

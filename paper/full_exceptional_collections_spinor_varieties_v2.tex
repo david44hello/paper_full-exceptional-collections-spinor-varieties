@@ -27,20 +27,30 @@
 \subjclass[2020]{Primary 14F08, 14M15; Secondary 14M17, 14N35}
 \keywords{Exceptional collections, derived categories, spinor varieties, orthogonal Grassmannians, Kuznetsov--Polishchuk conjecture, Dubrovin's conjecture, Borel--Weil--Bott theorem}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25345201}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/MEXXK.XFKDA}{mathpreprints.org/MEXXK.XFKDA}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-Let \(X_n = \mathrm{OGr}(n, 2n+1) \cong \mathrm{OGr}^+(n+1, 2n+2)\) be the \(n\)-th spinor variety over an algebraically closed field of characteristic zero. Kuznetsov and Polishchuk constructed an exceptional collection of length \(2^n = \operatorname{rk} K_0(X_n)\) in the bounded derived category \(D^b(X_n)\), consisting of equivariant vector bundles, and conjectured that it is full. Fullness of this collection was previously known only for \(n \le 4\), and the existence of any full exceptional collection on \(X_n\) only for \(n \le 5\). We prove that the Kuznetsov--Polishchuk collection is full for every \(n \ge 2\). Combined with the generic semisimplicity of quantum cohomology for minuscule homogeneous spaces due to Chaput, Manivel, and Perrin, this establishes the existence of a full exceptional collection, as predicted by Dubrovin's conjecture, for all spinor varieties. The proof introduces, on each orthogonal Grassmannian \(\mathrm{OGr}(w, 2n+1)\), an admissible subcategory that combines one spinor block of Kuznetsov and Polishchuk with a block of Schur functors of the dual tautological bundle. Transporting spinor-twisted bundles to \(X_n\) through the isotropic flag variety \(\mathrm{OFl}(w, n; 2n+1)\) yields canonical exact triangles relating twists by \(\mathcal{O}_{X_n}(-1)\) and \(\mathcal{O}_{X_n}(1)\) of bundles in the collection. An induction along these triangles shows that the Kuznetsov--Polishchuk subcategory is closed under twisting by \(\mathcal{O}_{X_n}(1)\), and fullness follows from Orlov's generation criterion. Elementary steps of the proofs are verified in Lean.\footnotemark
+Let \(X_n = \mathrm{OGr}(n, 2n+1) \cong \mathrm{OGr}^+(n+1, 2n+2)\) be the \(n\)-th spinor variety over an algebraically closed field of characteristic zero. Kuznetsov and Polishchuk constructed an exceptional collection of length \(2^n = \operatorname{rk} K_0(X_n)\) in the bounded derived category \(D^b(X_n)\), consisting of equivariant vector bundles, and conjectured that it is full. Fullness of this collection was previously known only for \(n \le 4\), and the existence of any full exceptional collection on \(X_n\) only for \(n \le 5\). We prove that the Kuznetsov--Polishchuk collection is full for every \(n \ge 2\). Combined with the generic semisimplicity of quantum cohomology for minuscule homogeneous spaces due to Chaput, Manivel, and Perrin, this establishes the existence of a full exceptional collection, as predicted by Dubrovin's conjecture, for all spinor varieties. The proof introduces, on each orthogonal Grassmannian \(\mathrm{OGr}(w, 2n+1)\), an admissible subcategory that combines one spinor block of Kuznetsov and Polishchuk with a block of Schur functors of the dual tautological bundle. Transporting spinor-twisted bundles to \(X_n\) through the isotropic flag variety \(\mathrm{OFl}(w, n; 2n+1)\) yields canonical exact triangles relating twists by \(\mathcal{O}_{X_n}(-1)\) and \(\mathcal{O}_{X_n}(1)\) of bundles in the collection. An induction along these triangles shows that the Kuznetsov--Polishchuk subcategory is closed under twisting by \(\mathcal{O}_{X_n}(1)\), and fullness follows from Orlov's generation criterion.\footnotemark[2]
 \end{abstract}
-\footnotetext{Lean's mathematical library does not yet contain the derived categories of coherent sheaves on orthogonal Grassmannians and flag varieties, their equivariant bundles or the Borel--Weil--Bott theorem, so Theorem 1.1 and Corollary 1.2 are not formalized; selected steps of their proofs are, and they are checked with lake comparator using nanoda 0.4.32. The counts of Sections 1.1 and 3, selected weight calculations of Propositions 3.1, 4.1, 4.2, 5.2 and 7.1 and of Lemma 5.1, the induction of Proposition 3.2, the filtration step and the chains of Section 7 are proved in Lean 4 from Lean's three standard axioms; the deduction of $\mathcal{T}(1) \subseteq \mathcal{T}$ in the proof of Theorem 1.1 and the triangulated argument of Proposition 6.1 are proved with the paper's statements on derived categories as hypotheses. Lean source: \url{https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{5.8}{6.6}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 21:09 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25345201}{doi:10.5281/zenodo.25345201} (latest \href{https://doi.org/10.5281/zenodo.25345200}{25345200}) $\cdot$ \href{https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03672}{Hexagon 2612.03672}
+\item \textbf{2026-12-23, 11:30 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25563628}{doi:10.5281/zenodo.25563628} $\cdot$ \href{https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_full-exceptional-collections-spinor-varieties/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 19 of 27 checked statements are proved unconditionally (Young-diagram and collection-length counts in~Sections~1.1 and~3.1, Pieri bounds in~Proposition~3.2, the pretriangulated filtration step of~Proposition~3.2 and~Theorem~1.1 part~B, Borel--Weil--Bott weight calculations in~Propositions~3.1, 4.1, 4.2, 5.2, and~7.1 and~Lemma~5.1 condition~2, the invariant-weight criterion, and the diagram chains of~Section~7), and 8 (the Young-diagram induction step of~Proposition~3.2, the weight steps of~Lemma~5.1 condition~1 and Proposition~5.2 Step~1 Case~A, the triangulated argument of~Proposition~6.1, and the four induction and twist-closure deductions of~Theorem~1.1) are proved from unformalized premises established in the paper's own text: base membership and the filtration step for Proposition~3.2, the Levi branching bounds of~Lemma~2.4 for~Lemma~5.1 and~Proposition~5.2, and the derived-category statements of~Propositions~4.1, 4.2 part~3, 5.2, and~6.1 together with~Lemmas~2.1 and~2.3 for~Proposition~6.1 and~Theorem~1.1, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem~1.1, Corollary~1.2, Lemmas~2.1--2.4 and~5.1, Propositions~3.1, 3.2, 4.1, 4.2, 5.2, 6.1, and~7.1, the K-theory rank check of~Section~7.1, Orlov's generation criterion, and the derived-category, equivariant-bundle, and Borel--Weil--Bott geometric arguments are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \newpage
 \setcounter{tocdepth}{1}
@@ -772,7 +782,7 @@ Because \(\mu \in Y_{w, h - 1}\) satisfies \(0 \le \mu_w \le \dots \le \mu_1 \le
 \end{proof}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{CMP10}
 
